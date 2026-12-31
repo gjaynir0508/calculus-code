@@ -1,0 +1,73 @@
+---
+import { getCollection } from "astro:content";
+import { Rss } from "lucide-react";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { BlogList, type BlogListItem } from "@/components/BlogList";
+import { profile } from "@/data/profile";
+import { formatDate, getReadingTime } from "@/lib/format";
+
+const posts: BlogListItem[] = (await getCollection("blog"))
+	.filter((p) => !p.data.draft)
+	.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+	.map((post) => ({
+		slug: post.id,
+		title: post.data.title,
+		description: post.data.description,
+		pubDateFormatted: formatDate(post.data.pubDate),
+		pubDateIso: post.data.pubDate.toISOString(),
+		hideDate: post.data.hideDate,
+		readingTime: getReadingTime(post.body),
+		tags: post.data.tags,
+		coverImage: post.data.coverImage,
+		coverAlt: post.data.coverAlt,
+		sample: post.data.sample,
+		externalUrl: post.data.externalUrl,
+		source: post.data.source,
+	}));
+---
+
+<BaseLayout
+	title={`Blog — ${profile.siteName}`}
+	description="Essays and engineering notes on full-stack development, mathematics, machine learning, and open source."
+>
+	<section class="mx-auto max-w-5xl px-5 pt-14 pb-12 sm:px-8 sm:pt-20">
+		<div class="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+			<div class="max-w-2xl space-y-4">
+				<p class="font-mono text-xs tracking-wider text-brand uppercase">Notebook</p>
+				<h1 class="font-serif text-4xl font-normal tracking-tight text-foreground sm:text-5xl">
+					Writing &amp; Notes
+				</h1>
+				<p class="text-base leading-relaxed text-muted-foreground">
+					Technical write-ups on full-stack software, open source, and the mathematical ideas behind
+					code. Powered by MDX, KaTeX, and Shiki.
+				</p>
+			</div>
+
+			<a
+				href="/rss.xml"
+				class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-brand/60 hover:text-brand"
+			>
+				<Rss className="h-3.5 w-3.5" />
+				RSS Feed
+			</a>
+		</div>
+
+		{
+			posts.length === 0 ? (
+				<div class="rounded-lg border border-border bg-surface/50 px-6 py-14 sm:px-10">
+					<p class="font-serif text-2xl text-foreground">No posts published yet.</p>
+					<p class="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+						Essays and notes on full-stack engineering, open source, and math are on the way.
+						Subscribe via{" "}
+						<a href="/rss.xml" class="text-brand underline underline-offset-4 hover:opacity-85">
+							RSS
+						</a>{" "}
+						to follow along.
+					</p>
+				</div>
+			) : (
+				<BlogList client:load posts={posts} />
+			)
+		}
+	</section>
+</BaseLayout>

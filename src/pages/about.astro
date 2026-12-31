@@ -1,0 +1,212 @@
+---
+import { ArrowUpRight } from "lucide-react";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { profile } from "@/data/profile";
+---
+
+<BaseLayout
+	title={`About — ${profile.siteName}`}
+	description={`About ${profile.name} — ${profile.roleHeadline}. Experience, skills, education, certifications, and community work.`}
+>
+	<section class="mx-auto max-w-4xl px-5 pt-14 pb-16 sm:px-8 sm:pt-20">
+		<!-- Intro -->
+		<header class="mb-16 space-y-6">
+			<p class="font-mono text-xs tracking-wider text-brand uppercase">About</p>
+			<h1 class="font-serif text-4xl leading-[1.14] font-normal tracking-tight text-foreground sm:text-5xl">
+				{profile.name}
+			</h1>
+			<div class="max-w-2xl space-y-4 text-base leading-relaxed text-muted-foreground">
+				{profile.aboutParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+			</div>
+			<div class="flex flex-wrap gap-5 pt-2 font-mono text-xs">
+				<a
+					href={profile.socials.github}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="editorial-link text-foreground hover:text-brand"
+				>
+					GitHub <ArrowUpRight className="h-3.5 w-3.5" />
+				</a>
+				<a
+					href={profile.socials.linkedin}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="editorial-link text-foreground hover:text-brand"
+				>
+					LinkedIn <ArrowUpRight className="h-3.5 w-3.5" />
+				</a>
+				<a
+					href={profile.socials.leetcode}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="editorial-link text-foreground hover:text-brand"
+				>
+					LeetCode <ArrowUpRight className="h-3.5 w-3.5" />
+				</a>
+				<a
+					href={profile.socials.codeforces}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="editorial-link text-foreground hover:text-brand"
+				>
+					Codeforces <ArrowUpRight className="h-3.5 w-3.5" />
+				</a>
+				<a
+					href={profile.socials.codechef}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="editorial-link text-foreground hover:text-brand"
+				>
+					CodeChef <ArrowUpRight className="h-3.5 w-3.5" />
+				</a>
+			</div>
+		</header>
+
+		<!-- Experience -->
+		<section class="border-t border-border py-14">
+			<div class="mb-8">
+				<p class="font-mono text-xs text-brand">01</p>
+				<h2 class="mt-1 font-serif text-3xl font-normal tracking-tight text-foreground">
+					Experience
+				</h2>
+			</div>
+
+			<div class="space-y-10">
+				{
+					profile.experience.map((exp) => (
+						<div class="grid gap-2 sm:grid-cols-[180px_1fr] sm:gap-8">
+							<div class="space-y-0.5 font-mono text-xs text-muted-foreground">
+								<p class:list={[exp.current && "font-medium text-brand"]}>{exp.period}</p>
+								<p>{exp.location}</p>
+							</div>
+							<div class="space-y-2.5">
+								<div>
+									<h3 class="font-serif text-2xl font-normal tracking-tight text-foreground">
+										{exp.role}
+									</h3>
+									<p class="text-sm font-medium text-muted-foreground">{exp.company}</p>
+								</div>
+								<p class="text-sm leading-relaxed text-muted-foreground">{exp.summary}</p>
+								<ul class="space-y-1.5 pt-1 text-sm leading-relaxed text-foreground/90">
+									{exp.highlights.map((point) => (
+										<li class="flex gap-2.5">
+											<span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+											<span>{point}</span>
+										</li>
+									))}
+								</ul>
+							</div>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<!-- Skills -->
+		<section class="border-t border-border py-14">
+			<div class="mb-8">
+				<p class="font-mono text-xs text-brand">02</p>
+				<h2 class="mt-1 font-serif text-3xl font-normal tracking-tight text-foreground">
+					Skills &amp; Tools
+				</h2>
+			</div>
+
+			<div class="grid gap-8 sm:grid-cols-3">
+				{
+					profile.skills.map((group) => (
+						<div class="space-y-3 border-t border-border-strong pt-4">
+							<h3 class="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+								{group.category}
+							</h3>
+							<ul class="flex flex-wrap gap-2">
+								{group.items.map((skill) => (
+									<li class="rounded border border-border bg-surface px-2.5 py-1 font-mono text-xs text-foreground/90">
+										{skill}
+									</li>
+								))}
+							</ul>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<!-- Education -->
+		<section class="border-t border-border py-14">
+			<div class="mb-8">
+				<p class="font-mono text-xs text-brand">03</p>
+				<h2 class="mt-1 font-serif text-3xl font-normal tracking-tight text-foreground">
+					Education
+				</h2>
+			</div>
+
+			<div class="space-y-8">
+				{
+					profile.education.map((edu) => (
+						<div class="grid gap-2 sm:grid-cols-[180px_1fr] sm:gap-8">
+							<div class="font-mono text-xs text-muted-foreground">
+								<p>{edu.period}</p>
+								<p>{edu.location}</p>
+							</div>
+							<div class="space-y-1">
+								<h3 class="font-serif text-2xl font-normal tracking-tight text-foreground">
+									{edu.institution}
+								</h3>
+								<p class="text-sm text-muted-foreground">{edu.degree}</p>
+								<p class="font-mono text-xs text-brand">{edu.score}</p>
+							</div>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<!-- Certifications & Community -->
+		<section class="grid gap-12 border-t border-border pt-14 sm:grid-cols-2">
+			<div>
+				<p class="font-mono text-xs text-brand">04</p>
+				<h2 class="mt-1 mb-6 font-serif text-3xl font-normal tracking-tight text-foreground">
+					Certifications
+				</h2>
+				<ul class="space-y-2.5 text-sm leading-relaxed text-muted-foreground">
+					{
+						profile.certifications.map((cert) => (
+							<li class="flex gap-2.5 border-b border-border/70 pb-2.5">
+								<span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-border-strong" aria-hidden="true" />
+								{cert.url ? (
+									<a
+										href={cert.url}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="editorial-link text-brand hover:underline"
+									>
+										{cert.name} <ArrowUpRight className="h-3.5 w-3.5" />
+									</a>
+								) : (
+									<span>{cert.name}</span>
+								)}
+							</li>
+						))
+					}
+				</ul>
+			</div>
+
+			<div>
+				<p class="font-mono text-xs text-brand">05</p>
+				<h2 class="mt-1 mb-6 font-serif text-3xl font-normal tracking-tight text-foreground">
+					Community
+				</h2>
+				<ul class="space-y-3">
+					{
+						profile.community.map((item) => (
+							<li class="border-b border-border/70 pb-3">
+								<p class="font-medium text-sm text-foreground">{item.organization}</p>
+								<p class="font-mono text-xs text-muted-foreground">{item.role}</p>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</section>
+	</section>
+</BaseLayout>

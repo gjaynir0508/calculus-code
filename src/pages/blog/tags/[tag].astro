@@ -1,0 +1,67 @@
+---
+import { getCollection } from "astro:content";
+import { ArrowLeft } from "lucide-react";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { BlogList, type BlogListItem } from "@/components/BlogList";
+import { profile } from "@/data/profile";
+import { formatDate, getReadingTime, slugifyTag } from "@/lib/format";
+
+export async function getStaticPaths() {
+	const posts = (await getCollection("blog")).filter((p) => !p.data.draft);
+	const tagMap = new Map<string, string>();
+	for (const post of posts) {
+		for (const tag of post.data.tags) {
+			tagMap.set(slugifyTag(tag), tag);
+		}
+	}
+
+	return Array.from(tagMap.entries()).map(([slug, label]) => ({
+		params: { tag: slug },
+		props: { tagLabel: label },
+	}));
+}
+
+const { tagLabel } = Astro.props;
+
+const posts: BlogListItem[] = (await getCollection("blog"))
+	.filter((p) => !p.data.draft)
+	.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+	.map((post) => ({
+		slug: post.id,
+		title: post.data.title,
+		description: post.data.description,
+		pubDateFormatted: formatDate(post.data.pubDate),
+		pubDateIso: post.data.pubDate.toISOString(),
+		hideDate: post.data.hideDate,
+		readingTime: getReadingTime(post.body),
+		tags: post.data.tags,
+		coverImage: post.data.coverImage,
+		coverAlt: post.data.coverAlt,
+		sample: post.data.sample,
+		externalUrl: post.data.externalUrl,
+		source: post.data.source,
+	}));
+---
+
+<BaseLayout
+	title={`#${tagLabel} — Blog — ${profile.siteName}`}
+	description={`Posts tagged with ${tagLabel} on ${profile.siteName}.`}
+>
+	<section class="mx-auto max-w-5xl px-5 pt-14 pb-12 sm:px-8 sm:pt-20">
+		<a
+			href="/blog"
+			class="mb-8 inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+		>
+			<ArrowLeft className="h-3.5 w-3.5" />
+			All blog posts
+		</a>
+		<div class="mb-10 space-y-2">
+			<p class="font-mono text-xs tracking-wider text-brand uppercase">Topic</p>
+			<h1 class="font-serif text-4xl font-normal tracking-tight text-foreground sm:text-5xl">
+				#{tagLabel}
+			</h1>
+		</div>
+
+		<BlogList client:load posts={posts} initialTag={tagLabel} />
+	</section>
+</BaseLayout>

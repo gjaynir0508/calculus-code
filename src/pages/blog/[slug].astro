@@ -1,0 +1,44 @@
+---
+import { getCollection, render } from "astro:content";
+import BlogPostLayout from "@/layouts/BlogPostLayout.astro";
+import { getReadingTime } from "@/lib/format";
+
+export async function getStaticPaths() {
+	const posts = (await getCollection("blog"))
+		.filter((p) => !p.data.draft && !p.data.externalUrl)
+		.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+	return posts.map((post, index) => ({
+		params: { slug: post.id },
+		props: {
+			post,
+			nextPost: index > 0 ? { id: posts[index - 1].id, title: posts[index - 1].data.title } : undefined,
+			prevPost:
+				index < posts.length - 1
+					? { id: posts[index + 1].id, title: posts[index + 1].data.title }
+					: undefined,
+		},
+	}));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const readingTime = getReadingTime(post.body);
+---
+
+<BlogPostLayout
+	title={post.data.title}
+	description={post.data.description}
+	pubDate={post.data.pubDate}
+	updatedDate={post.data.updatedDate}
+	tags={post.data.tags}
+	readingTime={readingTime}
+	coverImage={post.data.coverImage}
+	coverAlt={post.data.coverAlt}
+	sample={post.data.sample}
+	headings={headings}
+	prevPost={prevPost}
+	nextPost={nextPost}
+>
+	<Content />
+</BlogPostLayout>

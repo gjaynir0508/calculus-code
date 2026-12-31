@@ -1,0 +1,253 @@
+---
+import { profile } from "@/data/profile";
+
+const navItems = [
+	{ label: "Home", href: "/" },
+	{ label: "Projects", href: "/projects" },
+	{ label: "Blog", href: "/blog" },
+	{ label: "About", href: "/about" },
+];
+
+const pathname = Astro.url.pathname;
+
+function isActive(href: string) {
+	if (href === "/") return pathname === "/";
+	return pathname === href || pathname.startsWith(`${href}/`);
+}
+---
+
+<header
+	transition:name="site-header"
+	class="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md"
+>
+	<div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-8">
+		<a
+			href="/"
+			id="nav-brand"
+			class="group inline-flex items-baseline font-serif text-xl font-medium tracking-tight text-foreground transition-colors hover:text-brand"
+		>
+			<span>{profile.siteName}</span>
+		</a>
+
+		<nav aria-label="Primary" class="hidden sm:flex items-center gap-7">
+			{
+				navItems.map((item) => {
+					const active = isActive(item.href);
+					return (
+						<a
+							href={item.href}
+							id={`nav-${item.label.toLowerCase()}`}
+							aria-current={active ? "page" : undefined}
+							class:list={[
+								"relative py-1 text-sm transition-colors",
+								active
+									? "font-medium text-foreground"
+									: "text-muted-foreground hover:text-foreground",
+							]}
+						>
+							{item.label}
+							{active && (
+								<span
+									class="absolute inset-x-0 -bottom-[1px] h-[1.5px] bg-brand"
+									aria-hidden="true"
+								/>
+							)}
+						</a>
+					);
+				})
+			}
+		</nav>
+
+		<div class="flex items-center gap-2.5">
+			<button
+				type="button"
+				id="theme-toggle"
+				aria-label="Toggle color theme"
+				title="Toggle color theme"
+				class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-border bg-transparent text-muted-foreground transition-colors hover:border-border-strong hover:bg-surface hover:text-foreground"
+			>
+				<!-- Moon icon shown in light mode -->
+				<svg
+					class="block h-4 w-4 dark:hidden"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.75"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+				</svg>
+				<!-- Sun icon shown in dark mode -->
+				<svg
+					class="hidden h-4 w-4 dark:block"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.75"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<circle cx="12" cy="12" r="4"></circle>
+					<path d="M12 2v2"></path>
+					<path d="M12 20v2"></path>
+					<path d="m4.93 4.93 1.41 1.41"></path>
+					<path d="m17.66 17.66 1.41 1.41"></path>
+					<path d="M2 12h2"></path>
+					<path d="M20 12h2"></path>
+					<path d="m6.34 17.66-1.41 1.41"></path>
+					<path d="m19.07 4.93-1.41 1.41"></path>
+				</svg>
+			</button>
+
+			<button
+				type="button"
+				id="mobile-menu-button"
+				aria-label="Toggle navigation menu"
+				aria-expanded="false"
+				aria-controls="mobile-nav"
+				class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:border-border-strong hover:bg-surface hover:text-foreground sm:hidden"
+			>
+				<svg
+					id="mobile-menu-icon-open"
+					class="h-4 w-4"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.75"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<line x1="4" y1="7" x2="20" y2="7"></line>
+					<line x1="4" y1="12" x2="20" y2="12"></line>
+					<line x1="4" y1="17" x2="20" y2="17"></line>
+				</svg>
+				<svg
+					id="mobile-menu-icon-close"
+					class="hidden h-4 w-4"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.75"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<line x1="18" y1="6" x2="6" y2="18"></line>
+					<line x1="6" y1="6" x2="18" y2="18"></line>
+				</svg>
+			</button>
+		</div>
+	</div>
+
+	<nav
+		id="mobile-nav"
+		aria-label="Mobile"
+		class="hidden border-t border-border bg-background px-5 py-4 sm:hidden"
+	>
+		<ul class="flex flex-col gap-3">
+			{
+				navItems.map((item) => {
+					const active = isActive(item.href);
+					return (
+						<li>
+							<a
+								href={item.href}
+								aria-current={active ? "page" : undefined}
+								class:list={[
+									"block py-1 text-base transition-colors",
+									active
+										? "font-medium text-brand"
+										: "text-muted-foreground hover:text-foreground",
+								]}
+							>
+								{item.label}
+							</a>
+						</li>
+					);
+				})
+			}
+		</ul>
+	</nav>
+</header>
+
+<script is:inline>
+	(() => {
+		const bindHeader = () => {
+			const themeBtn = document.getElementById("theme-toggle");
+			const updateThemeLabel = () => {
+				if (!themeBtn) return;
+				const isDark = document.documentElement.classList.contains("dark");
+				const label = isDark ? "Switch to light theme" : "Switch to dark theme";
+				themeBtn.setAttribute("aria-label", label);
+				themeBtn.setAttribute("title", label);
+			};
+			updateThemeLabel();
+
+			if (themeBtn && !themeBtn.dataset.bound) {
+				themeBtn.dataset.bound = "true";
+				themeBtn.addEventListener("click", () => {
+					const nextDark = !document.documentElement.classList.contains("dark");
+					document.documentElement.classList.toggle("dark", nextDark);
+					try {
+						localStorage.setItem("theme", nextDark ? "dark" : "light");
+					} catch {
+						// Ignore storage errors
+					}
+					updateThemeLabel();
+				});
+			}
+
+			const menuBtn = document.getElementById("mobile-menu-button");
+			const mobileNav = document.getElementById("mobile-nav");
+			const iconOpen = document.getElementById("mobile-menu-icon-open");
+			const iconClose = document.getElementById("mobile-menu-icon-close");
+
+			const setMenuOpen = (open) => {
+				if (!menuBtn || !mobileNav) return;
+				menuBtn.setAttribute("aria-expanded", String(open));
+				mobileNav.classList.toggle("hidden", !open);
+				iconOpen?.classList.toggle("hidden", open);
+				iconClose?.classList.toggle("hidden", !open);
+			};
+
+			// Ensure menu starts closed after route swap
+			setMenuOpen(false);
+
+			if (menuBtn && !menuBtn.dataset.bound) {
+				menuBtn.dataset.bound = "true";
+				menuBtn.addEventListener("click", () => {
+					const isOpen = menuBtn.getAttribute("aria-expanded") === "true";
+					setMenuOpen(!isOpen);
+				});
+			}
+
+			mobileNav?.querySelectorAll("a").forEach((link) => {
+				if (link.dataset.bound) return;
+				link.dataset.bound = "true";
+				link.addEventListener("click", () => setMenuOpen(false));
+			});
+		};
+
+		if (!window.__headerTransitionsBound) {
+			window.__headerTransitionsBound = true;
+			document.addEventListener("astro:page-load", bindHeader);
+			document.addEventListener("keydown", (event) => {
+				if (event.key !== "Escape") return;
+				const menuBtn = document.getElementById("mobile-menu-button");
+				const mobileNav = document.getElementById("mobile-nav");
+				const iconOpen = document.getElementById("mobile-menu-icon-open");
+				const iconClose = document.getElementById("mobile-menu-icon-close");
+				menuBtn?.setAttribute("aria-expanded", "false");
+				mobileNav?.classList.add("hidden");
+				iconOpen?.classList.remove("hidden");
+				iconClose?.classList.add("hidden");
+			});
+		}
+
+		bindHeader();
+	})();
+</script>

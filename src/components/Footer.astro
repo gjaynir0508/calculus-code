@@ -1,0 +1,43 @@
+---
+import { profile } from "@/data/profile";
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-border">
+	<div
+		class="mx-auto flex max-w-5xl flex-col gap-6 px-5 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8"
+	>
+		<div class="flex flex-col gap-1">
+			<p class="font-serif text-base text-foreground">{profile.siteName}</p>
+			<p class="text-xs text-muted-foreground">
+				&copy; {currentYear} {profile.name} &middot; Built with Astro, MDX &amp; KaTeX.
+			</p>
+		</div>
+
+		<div class="flex flex-wrap items-center gap-5 text-sm">
+			<a
+				href={profile.socials.github}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="editorial-link transition-colors hover:text-foreground"
+			>
+				GitHub
+			</a>
+			<a
+				href={profile.socials.linkedin}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="editorial-link transition-colors hover:text-foreground"
+			>
+				LinkedIn
+			</a>
+			<a
+				href="/rss.xml"
+				class="editorial-link transition-colors hover:text-brand"
+			>
+				RSS
+			</a>
+		</div>
+	</div>
+</footer>

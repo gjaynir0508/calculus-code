@@ -1,8 +1,294 @@
 ---
-import Welcome from "../components/Welcome.astro";
-import Layout from "../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { profile } from "@/data/profile";
+import { formatDate, getReadingTime } from "@/lib/format";
+
+const featuredProjects = (await getCollection("projects"))
+	.sort((a, b) => a.data.order - b.data.order)
+	.filter((p) => p.data.featured)
+	.slice(0, 3);
+
+const recentPosts = (await getCollection("blog"))
+	.filter((p) => !p.data.draft)
+	.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+	.slice(0, 3);
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout>
+	<!-- Hero -->
+	<section class="mx-auto max-w-5xl px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-20">
+		<div class="fade-in max-w-3xl space-y-5">
+			<p class="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+				{profile.name} &mdash; {profile.roleHeadline}
+			</p>
+
+			<h1 class="font-serif text-4xl leading-[1.12] font-normal tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem]">
+				{profile.heroStatement}
+			</h1>
+
+			<p class="max-w-2xl whitespace-pre-line text-base leading-relaxed text-muted-foreground sm:text-[1.05rem]">
+				{profile.heroIntro}
+			</p>
+
+			<div class="flex flex-col gap-3 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+				<a
+					href="/blog"
+					id="hero-read-blog"
+					class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 sm:w-auto"
+				>
+					Read the blog
+					<ArrowRight className="h-4 w-4" />
+				</a>
+				<a
+					href="/projects"
+					id="hero-view-projects"
+					class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border-strong bg-transparent px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface sm:w-auto"
+				>
+					Selected projects
+				</a>
+				<a
+					href="/about"
+					id="hero-about-me"
+					class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-secondary sm:w-auto"
+				>
+					About me
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<!-- Selected Work -->
+	<section class="border-t border-border">
+		<div class="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
+			<div class="mb-10 flex items-baseline justify-between gap-4">
+				<div>
+					<p class="font-mono text-xs text-brand">01</p>
+					<h2 class="mt-1 font-serif text-3xl font-normal tracking-tight text-foreground">
+						Selected Work
+					</h2>
+				</div>
+				<a
+					href="/projects"
+					class="editorial-link shrink-0 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+				>
+					All projects <ArrowRight className="h-3.5 w-3.5" />
+				</a>
+			</div>
+
+			<div class="divide-y divide-border border-y border-border">
+				{
+					featuredProjects.map((project) => (
+						<article class="group grid gap-3 py-6 sm:grid-cols-[120px_1fr_auto] sm:items-start sm:gap-8">
+							<div class="flex items-center gap-3 font-mono text-xs text-muted-foreground sm:flex-col sm:items-start sm:gap-1 sm:pt-1">
+								<span>{project.data.year}</span>
+								<span class="whitespace-nowrap text-brand">{project.data.category}</span>
+							</div>
+							<div class="space-y-1.5">
+								<h3 class="font-serif text-2xl font-normal tracking-tight text-foreground transition-colors group-hover:text-brand">
+									<a href={`/projects/${project.id}`}>{project.data.title}</a>
+								</h3>
+								<p class="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+									{project.data.summary}
+								</p>
+							</div>
+							<a
+								href={`/projects/${project.id}`}
+								aria-label={`Read about ${project.data.title}`}
+								class="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground transition-colors group-hover:text-brand sm:pt-1.5"
+							>
+								Details
+								<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+							</a>
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<!-- Latest Writing -->
+	<section class="border-t border-border bg-surface/40">
+		<div class="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
+			<div class="mb-10 flex items-baseline justify-between gap-4">
+				<div>
+					<p class="font-mono text-xs text-brand">02</p>
+					<h2 class="mt-1 font-serif text-3xl font-normal tracking-tight text-foreground">
+						Latest Writing
+					</h2>
+				</div>
+				<a
+					href="/blog"
+					class="editorial-link shrink-0 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+				>
+					All posts <ArrowRight className="h-3.5 w-3.5" />
+				</a>
+			</div>
+
+			{
+				recentPosts.length === 0 ? (
+					<div class="rounded-lg border border-border bg-surface-elevated px-6 py-10 sm:px-8">
+						<p class="font-serif text-xl text-foreground">First posts coming soon.</p>
+						<p class="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
+							Notes on full-stack engineering, open source, and math will appear here. Subscribe via{" "}
+							<a href="/rss.xml" class="text-brand underline underline-offset-4 hover:opacity-85">
+								RSS
+							</a>{" "}
+							to follow along.
+						</p>
+					</div>
+				) : (
+					<div class="grid gap-6 md:grid-cols-3">
+						{recentPosts.map((post) => {
+							const isExternal = Boolean(post.data.externalUrl);
+							const href = post.data.externalUrl ?? `/blog/${post.id}`;
+							const targetProps = isExternal
+								? { target: "_blank", rel: "noopener noreferrer" }
+								: {};
+
+							return (
+								<article class="group flex flex-col justify-between rounded-lg border border-border bg-surface-elevated p-6 transition-colors hover:border-border-strong">
+									<div>
+										{post.data.coverImage && (
+											<a
+												href={href}
+												{...targetProps}
+												class="mb-4 block overflow-hidden rounded-md border border-border bg-surface"
+											>
+												<img
+													src={post.data.coverImage}
+													alt={post.data.coverAlt ?? post.data.title}
+													width="640"
+													height="360"
+													loading="lazy"
+													class="editorial-artwork aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+												/>
+											</a>
+										)}
+										<div class="mb-3 flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+											{post.data.source && (
+												<span class="font-medium text-brand">{post.data.source}</span>
+											)}
+											{!post.data.hideDate && (
+												<>
+													{post.data.source && <span>&middot;</span>}
+													<time datetime={post.data.pubDate.toISOString()}>
+														{formatDate(post.data.pubDate)}
+													</time>
+												</>
+											)}
+											{!isExternal && (
+												<>
+													<span>&middot;</span>
+													<span>{getReadingTime(post.body)}</span>
+												</>
+											)}
+										</div>
+										<h3 class="font-serif text-xl leading-snug font-medium tracking-tight text-foreground transition-colors group-hover:text-brand">
+											<a href={href} {...targetProps}>
+												{post.data.title}
+											</a>
+										</h3>
+										<p class="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+											{post.data.description}
+										</p>
+									</div>
+
+									<a
+										href={href}
+										{...targetProps}
+										class="mt-5 inline-flex items-center gap-1 font-mono text-xs text-foreground transition-colors group-hover:text-brand"
+									>
+										{isExternal ? `Read on ${post.data.source ?? "site"}` : "Read post"}
+										<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+									</a>
+								</article>
+							);
+						})}
+					</div>
+				)
+			}
+		</div>
+	</section>
+
+	<!-- Highlights & Credentials -->
+	<section class="border-t border-border">
+		<div class="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
+			<div class="mb-10">
+				<p class="font-mono text-xs text-brand">03</p>
+				<h2 class="mt-1 font-serif text-3xl font-normal tracking-tight text-foreground">
+					Highlights
+				</h2>
+			</div>
+
+			<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+				{
+					profile.highlights.map((item) => (
+						<div class="flex flex-col justify-between border-t border-border-strong pt-4">
+							<div>
+								<p class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+									{item.label}
+								</p>
+								<p class="mt-2 font-serif text-2xl font-medium tracking-tight text-foreground">
+									{item.url ? (
+										<a
+											href={item.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="transition-colors hover:text-brand"
+										>
+											{item.value} ↗
+										</a>
+									) : (
+										item.value
+									)}
+								</p>
+							</div>
+							<p class="mt-2 text-xs leading-relaxed text-muted-foreground">{item.detail}</p>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<!-- Contact -->
+	<section class="border-t border-border">
+		<div class="mx-auto max-w-5xl px-5 pt-16 sm:px-8 sm:pt-20">
+			<div class="flex flex-col gap-6 rounded-lg border border-border bg-surface-elevated p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+				<div class="max-w-lg space-y-2">
+					<p class="font-mono text-xs text-brand">04 &mdash; Connect</p>
+					<h2 class="font-serif text-2xl font-normal tracking-tight text-foreground sm:text-3xl">
+						Always glad to talk software, open source, or math.
+					</h2>
+					<p class="text-sm leading-relaxed text-muted-foreground">
+						Find me on LinkedIn or check out my work on GitHub.
+					</p>
+				</div>
+				<div class="flex shrink-0 flex-wrap items-center gap-3">
+					<a
+						href={profile.socials.linkedin}
+						target="_blank"
+						rel="noopener noreferrer"
+						id="home-contact-linkedin"
+						class="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+					>
+						LinkedIn
+						<ArrowUpRight className="h-4 w-4" />
+					</a>
+					<a
+						href={profile.socials.github}
+						target="_blank"
+						rel="noopener noreferrer"
+						id="home-contact-github"
+						class="inline-flex items-center gap-2 rounded-md border border-border-strong px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface"
+					>
+						GitHub
+						<ArrowUpRight className="h-4 w-4" />
+					</a>
+				</div>
+			</div>
+		</div>
+	</section>
+</BaseLayout>

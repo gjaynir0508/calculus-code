@@ -1,0 +1,116 @@
+---
+import { getCollection, render } from "astro:content";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { profile } from "@/data/profile";
+
+export async function getStaticPaths() {
+	const projects = await getCollection("projects");
+	return projects.map((project) => ({
+		params: { slug: project.id },
+		props: { project },
+	}));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+
+function normalizeUrl(url: string): string {
+	return url.trim().replace(/\/+$/, "").toLowerCase();
+}
+
+function getRepoActionLabel(url: string): string {
+	const prMatch = url.match(/\/pull\/(\d+)/i);
+	if (prMatch) return `View PR #${prMatch[1]}`;
+	return "View source";
+}
+
+const repoUrl = project.data.repoUrl;
+const liveUrl = project.data.liveUrl;
+const hasDistinctLiveUrl =
+	Boolean(liveUrl) && (!repoUrl || normalizeUrl(liveUrl!) !== normalizeUrl(repoUrl));
+const repoLabel = repoUrl ? getRepoActionLabel(repoUrl) : "";
+---
+
+<BaseLayout
+	title={`${project.data.title} — ${profile.siteName}`}
+	description={project.data.summary}
+>
+	<article class="mx-auto max-w-3xl px-5 pt-12 pb-16 sm:px-8 sm:pt-16">
+		<a
+			href="/projects"
+			class="mb-10 inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+		>
+			<ArrowLeft className="h-3.5 w-3.5" />
+			Back to projects
+		</a>
+
+		<header class="mb-10 space-y-5 border-b border-border pb-8">
+			<div class="flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground">
+				<span class="text-brand">{project.data.category}</span>
+				<span>&middot;</span>
+				<span>{project.data.year}</span>
+				{project.data.impact && (
+					<>
+						<span>&middot;</span>
+						<span>{project.data.impact}</span>
+					</>
+				)}
+			</div>
+
+			<h1 class="font-serif text-3xl leading-[1.15] font-normal tracking-tight text-foreground sm:text-5xl">
+				{project.data.title}
+			</h1>
+
+			<p class="text-lg leading-relaxed text-muted-foreground">
+				{project.data.summary}
+			</p>
+
+			<div class="flex flex-wrap items-center gap-2 pt-1">
+				{
+					project.data.stack.map((tech) => (
+						<span class="rounded border border-border bg-surface px-2.5 py-1 font-mono text-xs text-muted-foreground">
+							{tech}
+						</span>
+					))
+				}
+			</div>
+
+			{(repoUrl || hasDistinctLiveUrl) && (
+				<div class="flex flex-wrap gap-3 pt-2">
+					{hasDistinctLiveUrl && (
+						<a
+							href={liveUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+						>
+							Live site
+							<ArrowUpRight className="h-4 w-4" />
+						</a>
+					)}
+					{repoUrl && (
+						<a
+							href={repoUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							class:list={[
+								"inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-colors",
+								hasDistinctLiveUrl
+									? "border border-border-strong text-foreground hover:bg-surface"
+									: "bg-primary text-primary-foreground hover:opacity-90",
+							]}
+						>
+							{repoLabel}
+							<ArrowUpRight className="h-4 w-4" />
+						</a>
+					)}
+				</div>
+			)}
+		</header>
+
+		<div class="prose editorial-prose max-w-none dark:prose-invert">
+			<Content />
+		</div>
+	</article>
+</BaseLayout>
