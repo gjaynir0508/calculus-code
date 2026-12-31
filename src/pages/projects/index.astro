@@ -29,6 +29,9 @@ const projects: ProjectCardData[] = (await getCollection("projects"))
 			<p class="font-mono text-xs tracking-wider text-brand uppercase">Portfolio</p>
 			<h1 class="font-serif text-4xl font-normal tracking-tight text-foreground sm:text-5xl">
 				Projects &amp; Work
+				<sup class="relative -top-[1.05em] ml-1.5 font-mono text-xs font-normal leading-none text-muted-foreground sm:text-sm">
+					({projects.length})
+				</sup>
 			</h1>
 			<p class="text-base leading-relaxed text-muted-foreground">
 				A selection of full-stack platforms, AI and data projects, open-source contributions, and

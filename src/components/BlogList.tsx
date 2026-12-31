@@ -1,5 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { ArrowUpRight, Search, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 export interface BlogListItem {
 	slug: string;
@@ -62,82 +65,80 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 						className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
 						aria-hidden="true"
 					/>
-					<input
+					<Input
 						type="search"
 						id="blog-search-input"
 						value={query}
 						onChange={(e) => setQuery(e.target.value)}
 						placeholder="Search posts by title, topic, or tag…"
 						aria-label="Search blog posts"
-						className="h-10 w-full rounded-md border border-input bg-surface-elevated pr-9 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+						className="pr-9 pl-9"
 					/>
 					{query && (
-						<button
+						<Button
 							type="button"
+							variant="ghost"
+							size="icon-sm"
 							onClick={() => setQuery("")}
 							aria-label="Clear search"
-							className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-0.5 text-muted-foreground hover:text-foreground"
+							className="absolute top-1/2 right-1.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
 						>
 							<X className="h-3.5 w-3.5" />
-						</button>
+						</Button>
 					)}
 				</div>
 
 				<div className="flex flex-wrap items-center gap-2">
-					<button
+					<Button
 						type="button"
+						variant={selectedTag === "All" ? "default" : "secondary"}
+						size="sm"
 						onClick={() => setSelectedTag("All")}
-						className={[
-							"cursor-pointer rounded-md px-2.5 py-1 font-mono text-xs transition-colors",
-							selectedTag === "All"
-								? "bg-primary text-primary-foreground"
-								: "bg-surface text-muted-foreground hover:text-foreground",
-						].join(" ")}
+						className="h-7 px-2.5 font-mono text-xs"
 					>
 						All ({posts.length})
-					</button>
+					</Button>
 					{allTags.map(([tag, count]) => {
 						const active = selectedTag === tag;
 						return (
-							<button
+							<Button
 								key={tag}
 								type="button"
+								variant={active ? "brand" : "secondary"}
+								size="sm"
 								onClick={() => setSelectedTag(active ? "All" : tag)}
-								className={[
-									"cursor-pointer rounded-md px-2.5 py-1 font-mono text-xs transition-colors",
-									active
-										? "bg-brand text-primary-foreground dark:text-background"
-										: "bg-surface text-muted-foreground hover:text-foreground",
-								].join(" ")}
+								className="h-7 px-2.5 font-mono text-xs"
 							>
 								{tag} <span className="opacity-65">({count})</span>
-							</button>
+							</Button>
 						);
 					})}
 
 					{hasFilters && (
-						<button
+						<Button
 							type="button"
+							variant="link"
+							size="sm"
 							onClick={() => {
 								setQuery("");
 								setSelectedTag("All");
 							}}
-							className="ml-1 cursor-pointer font-mono text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+							className="h-7 px-2 font-mono text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
 						>
 							Reset
-						</button>
+						</Button>
 					)}
 				</div>
 			</div>
 
 			{/* Results */}
 			{filtered.length === 0 ? (
-				<div className="rounded-lg border border-border bg-surface/50 px-6 py-12 text-center">
+				<Card className="bg-surface/50 px-6 py-12 text-center">
 					<p className="font-serif text-xl text-foreground">No matching posts found.</p>
 					<p className="mt-2 text-sm text-muted-foreground">
 						Try a different keyword or clear the active tag filter.
 					</p>
-				</div>
+				</Card>
 			) : (
 				<div className="divide-y divide-border border-b border-border">
 					{filtered.map((post) => {

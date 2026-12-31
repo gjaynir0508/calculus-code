@@ -1,16 +1,22 @@
 /**
  * Central editable profile data for Calculus Code.
- * Update any field here — Home, About, Header, and Footer read directly from this file.
+ * Update any field here — Home, About, Header, Footer, and llms.txt read directly from this file.
  */
 
-export interface ExperienceItem {
+export interface ExperienceRole {
 	role: string;
-	company: string;
-	location: string;
 	period: string;
+	duration: string;
 	summary: string;
 	highlights: string[];
 	current?: boolean;
+}
+
+export interface ExperienceGroup {
+	company: string;
+	location: string;
+	current?: boolean;
+	roles: ExperienceRole[];
 }
 
 export interface EducationItem {
@@ -43,7 +49,7 @@ export const profile = {
 	location: "Hyderabad, India",
 	heroStatement:
 		"Building dependable full-stack systems and writing about the math beneath code.",
-	heroIntro: "CBIT '26 (AI & DS). GATE DA 2026 AIR 72.",
+	heroBadges: ["CBIT '26 (AI & DS)", "GATE DA 2026 AIR 72"],
 	aboutParagraphs: [
 		"I'm a Software Engineer I at JPMorgan Chase & Co. working primarily on full-stack applications for internal tools — turning requirements into clear interfaces, reliable APIs, and maintainable systems.",
 		"I graduated in April 2026 with a B.E. in Artificial Intelligence & Data Science from Chaitanya Bharathi Institute of Technology (CBIT), Hyderabad. I named this site Calculus Code because I enjoy the intersection of formal mathematical thinking and practical software engineering.",
@@ -56,57 +62,66 @@ export const profile = {
 		codechef: "https://www.codechef.com/users/gjaynir0508",
 		codeforces: "https://codeforces.com/profile/gjaynir0508",
 	},
-	experience: [
+	experienceGroups: [
 		{
-			role: "Software Engineer I",
 			company: "JPMorgan Chase & Co.",
 			location: "Hyderabad",
-			period: "Aug 2026 – Present",
 			current: true,
-			summary:
-				"Full-stack development on internal tools, continuing with the same team following a 6-month internship.",
-			highlights: [
-				"Building and maintaining full-stack applications for internal tools across frontend UI and backend APIs.",
-				"Partnering with product, design, and engineering peers through iterative Agile sprints.",
+			roles: [
+				{
+					role: "Software Engineer I",
+					period: "Aug 2026 – Present",
+					duration: "Full-time",
+					current: true,
+					summary:
+						"Full-stack development on internal tools, continuing with the same team following a 6-month attachment internship.",
+					highlights: [
+						"Building and maintaining full-stack applications for internal tools across frontend UI and backend APIs.",
+						"Partnering with product, design, and engineering peers through iterative Agile sprints.",
+					],
+				},
+				{
+					role: "Software Engineer Program (SEP) Attachment Intern",
+					period: "Feb 2026 – Jul 2026",
+					duration: "6 mos",
+					summary:
+						"Six-month internship (Feb 2 – Jul 31, 2026) building full-stack applications for internal tools on the same team.",
+					highlights: [
+						"Developed end-to-end features across web interfaces and backend services for internal tooling.",
+						"Collaborated with full-time engineers to ship reliable, maintainable production workflows.",
+					],
+				},
+				{
+					role: "Software Engineer Program (SEP) Summer Intern",
+					period: "Jun 2025 – Aug 2025",
+					duration: "3 mos",
+					summary:
+						"Contributed to the design and development of an AI/ML project in Python for the Deposits team within a cross-functional Agile Scrum team.",
+					highlights: [
+						"Worked with interns and full-time engineers to design and ship a Python AI/ML workflow for Deposits.",
+						"Delivered iteratively inside an Agile Scrum environment with regular reviews and collaboration.",
+					],
+				},
 			],
 		},
 		{
-			role: "Software Engineer Program (SEP) Attachment Intern",
-			company: "JPMorgan Chase & Co.",
-			location: "Hyderabad",
-			period: "Feb 2026 – Jul 2026",
-			summary:
-				"Six-month internship (Feb 2 – Jul 31, 2026) building full-stack applications for internal tools on the same team.",
-			highlights: [
-				"Developed end-to-end features across web interfaces and backend services for internal tooling.",
-				"Collaborated with full-time engineers to ship reliable, maintainable production workflows.",
-			],
-		},
-		{
-			role: "Software Engineer Program (SEP) Summer Intern",
-			company: "JPMorgan Chase & Co.",
-			location: "Hyderabad",
-			period: "Jun 2025 – Aug 2025",
-			summary:
-				"Contributed to the design and development of an AI/ML project in Python for the Deposits team within a cross-functional Agile Scrum team.",
-			highlights: [
-				"Worked with interns and full-time engineers to design and ship a Python AI/ML workflow for Deposits.",
-				"Delivered iteratively inside an Agile Scrum environment with regular reviews and collaboration.",
-			],
-		},
-		{
-			role: "Web Development Intern",
 			company: "CoderOne",
 			location: "Remote",
-			period: "Jul 2024 – Aug 2024",
-			summary:
-				"Collaborated with engineers on Node.js, React, Express.js, and MongoDB to build a Feedback Collection System and an Online Learning Platform.",
-			highlights: [
-				"Implemented full-stack REST APIs and interactive React interfaces across two web platforms.",
-				"Worked closely with mentors on maintainable schemas, API design, and responsive UI.",
+			roles: [
+				{
+					role: "Web Development Intern",
+					period: "Jul 2024 – Aug 2024",
+					duration: "2 mos",
+					summary:
+						"Collaborated with engineers on Node.js, React, Express.js, and MongoDB to build a Feedback Collection System and an Online Learning Platform.",
+					highlights: [
+						"Implemented full-stack REST APIs and interactive React interfaces across two web platforms.",
+						"Worked closely with mentors on maintainable schemas, API design, and responsive UI.",
+					],
+				},
 			],
 		},
-	] satisfies ExperienceItem[],
+	] satisfies ExperienceGroup[],
 	highlights: [
 		{
 			label: "GATE DA 2026",

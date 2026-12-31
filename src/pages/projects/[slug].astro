@@ -2,6 +2,8 @@
 import { getCollection, render } from "astro:content";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { badgeVariants } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { profile } from "@/data/profile";
 
 export async function getStaticPaths() {
@@ -69,9 +71,7 @@ const repoLabel = repoUrl ? getRepoActionLabel(repoUrl) : "";
 			<div class="flex flex-wrap items-center gap-2 pt-1">
 				{
 					project.data.stack.map((tech) => (
-						<span class="rounded border border-border bg-surface px-2.5 py-1 font-mono text-xs text-muted-foreground">
-							{tech}
-						</span>
+						<span class={badgeVariants({ variant: "secondary" })}>{tech}</span>
 					))
 				}
 			</div>
@@ -83,7 +83,7 @@ const repoLabel = repoUrl ? getRepoActionLabel(repoUrl) : "";
 							href={liveUrl}
 							target="_blank"
 							rel="noopener noreferrer"
-							class="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+							class={buttonVariants({ variant: "default" })}
 						>
 							Live site
 							<ArrowUpRight className="h-4 w-4" />
@@ -94,12 +94,7 @@ const repoLabel = repoUrl ? getRepoActionLabel(repoUrl) : "";
 							href={repoUrl}
 							target="_blank"
 							rel="noopener noreferrer"
-							class:list={[
-								"inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-colors",
-								hasDistinctLiveUrl
-									? "border border-border-strong text-foreground hover:bg-surface"
-									: "bg-primary text-primary-foreground hover:opacity-90",
-							]}
+							class={buttonVariants({ variant: hasDistinctLiveUrl ? "outline" : "default" })}
 						>
 							{repoLabel}
 							<ArrowUpRight className="h-4 w-4" />

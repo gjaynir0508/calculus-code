@@ -1,43 +1,97 @@
 ---
+import LogoMark from "@/components/LogoMark.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { profile } from "@/data/profile";
+import { getBuildSha } from "@/lib/build-info";
 
 const currentYear = new Date().getFullYear();
+const buildSha = getBuildSha();
 ---
 
 <footer class="mt-24 border-t border-border">
 	<div
-		class="mx-auto flex max-w-5xl flex-col gap-6 px-5 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8"
+		class="mx-auto flex max-w-5xl flex-col gap-4 px-5 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8"
 	>
-		<div class="flex flex-col gap-1">
-			<p class="font-serif text-base text-foreground">{profile.siteName}</p>
-			<p class="text-xs text-muted-foreground">
-				&copy; {currentYear} {profile.name} &middot; Built with Astro, MDX &amp; KaTeX.
-			</p>
+		<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono">
+			<a
+				href="/"
+				class="inline-flex items-center gap-1.5 font-sans text-sm text-foreground transition-colors hover:text-brand"
+			>
+				<LogoMark class="h-3.5 w-3.5 text-brand" />
+				<span>&copy; {currentYear} {profile.name}</span>
+			</a>
+			<span aria-hidden="true" class="text-border-strong">/</span>
+			<a
+				href="/credits"
+				class="transition-colors hover:text-foreground"
+				title="Build information and credits"
+			>
+				build: {buildSha}
+			</a>
 		</div>
 
-		<div class="flex flex-wrap items-center gap-5 text-sm">
+		<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono">
+			<a
+				href="/rss.xml"
+				class="transition-colors hover:text-brand"
+			>
+				RSS
+			</a>
+			<span aria-hidden="true" class="text-border-strong">/</span>
+			<a
+				href="/llms.txt"
+				class="transition-colors hover:text-foreground"
+			>
+				llms.txt
+			</a>
+			<span aria-hidden="true" class="text-border-strong">/</span>
+			<a
+				href="/credits"
+				class="transition-colors hover:text-foreground"
+			>
+				Credits
+			</a>
+			<span aria-hidden="true" class="text-border-strong">/</span>
 			<a
 				href={profile.socials.github}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="editorial-link transition-colors hover:text-foreground"
+				class="transition-colors hover:text-foreground"
 			>
 				GitHub
 			</a>
-			<a
-				href={profile.socials.linkedin}
-				target="_blank"
-				rel="noopener noreferrer"
-				class="editorial-link transition-colors hover:text-foreground"
+			<span aria-hidden="true" class="text-border-strong">/</span>
+			<button
+				type="button"
+				id="back-to-top"
+				aria-label="Back to top"
+				title="Back to top"
+				class={cn(
+					buttonVariants({ variant: "outline", size: "icon-sm" }),
+					"border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
+				)}
 			>
-				LinkedIn
-			</a>
-			<a
-				href="/rss.xml"
-				class="editorial-link transition-colors hover:text-brand"
-			>
-				RSS
-			</a>
+				<span aria-hidden="true">&uarr;</span>
+			</button>
 		</div>
 	</div>
 </footer>
+
+<script is:inline>
+	(() => {
+		const bindBackToTop = () => {
+			const btn = document.getElementById("back-to-top");
+			if (!btn || btn.dataset.bound) return;
+			btn.dataset.bound = "true";
+			btn.addEventListener("click", () => {
+				window.scrollTo({ top: 0, behavior: "smooth" });
+			});
+		};
+		if (!window.__footerBackToTopBound) {
+			window.__footerBackToTopBound = true;
+			document.addEventListener("astro:page-load", bindBackToTop);
+		}
+		bindBackToTop();
+	})();
+</script>

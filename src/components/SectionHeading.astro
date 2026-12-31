@@ -1,0 +1,35 @@
+---
+interface Props {
+	id: string;
+	title: string;
+	index?: string;
+	count?: number;
+	as?: "h2" | "h3";
+}
+
+const { id, title, index, count, as: Tag = "h2" } = Astro.props;
+---
+
+<div class="group/heading">
+	{index && <p class="font-mono text-xs text-brand">{index}</p>}
+	<Tag
+		id={id}
+		class:list={[
+			"scroll-mt-24 inline-flex items-baseline gap-1.5 font-serif font-normal tracking-tight text-foreground",
+			index && "mt-1",
+			Tag === "h2" ? "text-3xl" : "text-2xl",
+		]}
+	>
+		<span>{title}</span>
+		{typeof count === "number" && (
+			<sup class="self-start pt-0.5 font-mono text-xs font-normal leading-none text-muted-foreground">({count})</sup>
+		)}
+		<a
+			href={`#${id}`}
+			data-section-link={id}
+			aria-label={`Copy link to ${title}`}
+			title={`Copy link to ${title}`}
+			class="deeplink-anchor ml-0.5 font-mono text-lg leading-none text-muted-foreground opacity-0 transition-opacity hover:text-brand focus-visible:opacity-100 group-hover/heading:opacity-100"
+		>#</a>
+	</Tag>
+</div>

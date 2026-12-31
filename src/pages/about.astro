@@ -1,7 +1,17 @@
 ---
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Briefcase } from "lucide-react";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import LogoMark from "@/components/LogoMark.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
+import { LocalClock } from "@/components/LocalClock";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { Badge, badgeVariants } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { profile } from "@/data/profile";
+
+const totalRoles = profile.experienceGroups.reduce((sum, g) => sum + g.roles.length, 0);
 ---
 
 <BaseLayout
@@ -12,18 +22,47 @@ import { profile } from "@/data/profile";
 		<!-- Intro -->
 		<header class="mb-16 space-y-6">
 			<p class="font-mono text-xs tracking-wider text-brand uppercase">About</p>
-			<h1 class="font-serif text-4xl leading-[1.14] font-normal tracking-tight text-foreground sm:text-5xl">
-				{profile.name}
-			</h1>
+			<div class="flex flex-wrap items-center gap-4">
+				<Avatar className="size-16">
+					<AvatarImage src="/images/avatar.png" alt={`${profile.name} avatar`} width="64" height="64" />
+				</Avatar>
+				<div class="space-y-1">
+					<h1 class="font-serif text-4xl leading-[1.14] font-normal tracking-tight text-foreground sm:text-5xl">
+						{profile.name}
+					</h1>
+					<p class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
+						<span>{profile.roleHeadline}</span>
+						<span>&middot;</span>
+						<span>{profile.location}</span>
+						<span>&middot;</span>
+						<LocalClock client:load />
+					</p>
+				</div>
+			</div>
+
 			<div class="max-w-2xl space-y-4 text-base leading-relaxed text-muted-foreground">
 				{profile.aboutParagraphs.map((paragraph) => <p>{paragraph}</p>)}
 			</div>
-			<div class="flex flex-wrap gap-5 pt-2 font-mono text-xs">
+
+			<Card className="flex max-w-2xl flex-row items-start gap-3.5 bg-surface/60 px-5 py-4 text-sm">
+				<LogoMark class="mt-0.5 h-6 w-6 shrink-0 text-brand" />
+				<div class="space-y-1">
+					<p class="font-serif text-base text-foreground">Why the &forall; pencil mark?</p>
+					<p class="leading-relaxed text-muted-foreground">
+						The emblem doubles as a sharpened pencil and the mathematical quantifier{" "}
+						<span class="font-mono text-foreground">&forall;</span> (<em>for all</em>) &mdash; a
+						small reminder that maths is for all, and good technical writing should be clear and
+						approachable for everyone.
+					</p>
+				</div>
+			</Card>
+
+			<div class="flex flex-wrap gap-2 pt-1">
 				<a
 					href={profile.socials.github}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="editorial-link text-foreground hover:text-brand"
+					class={buttonVariants({ variant: "outline", size: "sm" })}
 				>
 					GitHub <ArrowUpRight className="h-3.5 w-3.5" />
 				</a>
@@ -31,7 +70,7 @@ import { profile } from "@/data/profile";
 					href={profile.socials.linkedin}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="editorial-link text-foreground hover:text-brand"
+					class={buttonVariants({ variant: "outline", size: "sm" })}
 				>
 					LinkedIn <ArrowUpRight className="h-3.5 w-3.5" />
 				</a>
@@ -39,7 +78,7 @@ import { profile } from "@/data/profile";
 					href={profile.socials.leetcode}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="editorial-link text-foreground hover:text-brand"
+					class={buttonVariants({ variant: "outline", size: "sm" })}
 				>
 					LeetCode <ArrowUpRight className="h-3.5 w-3.5" />
 				</a>
@@ -47,7 +86,7 @@ import { profile } from "@/data/profile";
 					href={profile.socials.codeforces}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="editorial-link text-foreground hover:text-brand"
+					class={buttonVariants({ variant: "outline", size: "sm" })}
 				>
 					Codeforces <ArrowUpRight className="h-3.5 w-3.5" />
 				</a>
@@ -55,48 +94,89 @@ import { profile } from "@/data/profile";
 					href={profile.socials.codechef}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="editorial-link text-foreground hover:text-brand"
+					class={buttonVariants({ variant: "outline", size: "sm" })}
 				>
 					CodeChef <ArrowUpRight className="h-3.5 w-3.5" />
 				</a>
 			</div>
 		</header>
 
-		<!-- Experience -->
+		<!-- Grouped Experience Timeline -->
 		<section class="border-t border-border py-14">
 			<div class="mb-8">
-				<p class="font-mono text-xs text-brand">01</p>
-				<h2 class="mt-1 font-serif text-3xl font-normal tracking-tight text-foreground">
-					Experience
-				</h2>
+				<SectionHeading id="experience" title="Experience" count={totalRoles} />
 			</div>
 
-			<div class="space-y-10">
+			<div class="space-y-6">
 				{
-					profile.experience.map((exp) => (
-						<div class="grid gap-2 sm:grid-cols-[180px_1fr] sm:gap-8">
-							<div class="space-y-0.5 font-mono text-xs text-muted-foreground">
-								<p class:list={[exp.current && "font-medium text-brand"]}>{exp.period}</p>
-								<p>{exp.location}</p>
-							</div>
-							<div class="space-y-2.5">
-								<div>
-									<h3 class="font-serif text-2xl font-normal tracking-tight text-foreground">
-										{exp.role}
-									</h3>
-									<p class="text-sm font-medium text-muted-foreground">{exp.company}</p>
+					profile.experienceGroups.map((group) => (
+						<Card className="p-6 sm:p-7">
+							<div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+								<div class="flex items-center gap-3">
+									<div class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-brand shadow-xs">
+										<Briefcase className="h-4 w-4" />
+									</div>
+									<div>
+										<h3 class="flex items-center gap-2 font-serif text-xl font-medium tracking-tight text-foreground">
+											{group.company}
+											{group.current && (
+												<span
+													class="inline-block size-2 rounded-full bg-brand"
+													title="Current employer"
+													aria-label="Current employer"
+												/>
+											)}
+										</h3>
+										<p class="font-mono text-xs text-muted-foreground">{group.location}</p>
+									</div>
 								</div>
-								<p class="text-sm leading-relaxed text-muted-foreground">{exp.summary}</p>
-								<ul class="space-y-1.5 pt-1 text-sm leading-relaxed text-foreground/90">
-									{exp.highlights.map((point) => (
-										<li class="flex gap-2.5">
-											<span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-brand" aria-hidden="true" />
-											<span>{point}</span>
-										</li>
-									))}
-								</ul>
+								<Badge variant={group.current ? "brand" : "secondary"}>
+									{`${group.roles.length} ${group.roles.length === 1 ? "role" : "roles"}`}
+								</Badge>
 							</div>
-						</div>
+
+							<div class="relative space-y-8 pl-6">
+								{group.roles.length > 1 && (
+									<div
+										aria-hidden="true"
+										class="absolute top-2 bottom-2 left-[7px] w-px bg-border-strong"
+									/>
+								)}
+								{group.roles.map((exp) => (
+									<div class="relative space-y-2.5">
+										<span
+											aria-hidden="true"
+											class:list={[
+												"absolute top-2 -left-6 size-3.5 rounded-full border-2 border-card",
+												exp.current ? "bg-brand" : "bg-border-strong",
+											]}
+										/>
+										<div class="flex flex-wrap items-baseline justify-between gap-2">
+											<h4 class="font-serif text-xl font-normal tracking-tight text-foreground">
+												{exp.role}
+											</h4>
+											<div class="flex flex-wrap items-center gap-2">
+												<span class="font-mono text-xs text-muted-foreground">
+													{exp.period}
+												</span>
+												<Badge variant={exp.current ? "brand" : "outline"} className="text-[11px]">
+													{exp.duration}
+												</Badge>
+											</div>
+										</div>
+										<p class="text-sm leading-relaxed text-muted-foreground">{exp.summary}</p>
+										<ul class="space-y-1.5 pt-0.5 text-sm leading-relaxed text-foreground/90">
+											{exp.highlights.map((point) => (
+												<li class="flex gap-2.5">
+													<span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+													<span>{point}</span>
+												</li>
+											))}
+										</ul>
+									</div>
+								))}
+							</div>
+						</Card>
 					))
 				}
 			</div>
@@ -105,27 +185,24 @@ import { profile } from "@/data/profile";
 		<!-- Skills -->
 		<section class="border-t border-border py-14">
 			<div class="mb-8">
-				<p class="font-mono text-xs text-brand">02</p>
-				<h2 class="mt-1 font-serif text-3xl font-normal tracking-tight text-foreground">
-					Skills &amp; Tools
-				</h2>
+				<SectionHeading id="skills" title="Skills & Tools" />
 			</div>
 
-			<div class="grid gap-8 sm:grid-cols-3">
+			<div class="grid gap-4 sm:grid-cols-3">
 				{
 					profile.skills.map((group) => (
-						<div class="space-y-3 border-t border-border-strong pt-4">
+						<Card className="gap-3 p-5">
 							<h3 class="font-mono text-xs uppercase tracking-wider text-muted-foreground">
 								{group.category}
 							</h3>
-							<ul class="flex flex-wrap gap-2">
+							<ul class="flex flex-wrap gap-1.5">
 								{group.items.map((skill) => (
-									<li class="rounded border border-border bg-surface px-2.5 py-1 font-mono text-xs text-foreground/90">
+									<li class={cn(badgeVariants({ variant: "secondary" }))}>
 										{skill}
 									</li>
 								))}
 							</ul>
-						</div>
+						</Card>
 					))
 				}
 			</div>
@@ -134,44 +211,42 @@ import { profile } from "@/data/profile";
 		<!-- Education -->
 		<section class="border-t border-border py-14">
 			<div class="mb-8">
-				<p class="font-mono text-xs text-brand">03</p>
-				<h2 class="mt-1 font-serif text-3xl font-normal tracking-tight text-foreground">
-					Education
-				</h2>
+				<SectionHeading id="education" title="Education" />
 			</div>
 
-			<div class="space-y-8">
+			<div class="space-y-4">
 				{
 					profile.education.map((edu) => (
-						<div class="grid gap-2 sm:grid-cols-[180px_1fr] sm:gap-8">
+						<Card className="grid gap-3 p-6 sm:grid-cols-[180px_1fr] sm:gap-6">
 							<div class="font-mono text-xs text-muted-foreground">
 								<p>{edu.period}</p>
-								<p>{edu.location}</p>
+								<p class="mt-0.5">{edu.location}</p>
 							</div>
-							<div class="space-y-1">
+							<div class="space-y-1.5">
 								<h3 class="font-serif text-2xl font-normal tracking-tight text-foreground">
 									{edu.institution}
 								</h3>
 								<p class="text-sm text-muted-foreground">{edu.degree}</p>
-								<p class="font-mono text-xs text-brand">{edu.score}</p>
+								<div class="pt-1">
+									<Badge variant="brand">{edu.score}</Badge>
+								</div>
 							</div>
-						</div>
+						</Card>
 					))
 				}
 			</div>
 		</section>
 
 		<!-- Certifications & Community -->
-		<section class="grid gap-12 border-t border-border pt-14 sm:grid-cols-2">
-			<div>
-				<p class="font-mono text-xs text-brand">04</p>
-				<h2 class="mt-1 mb-6 font-serif text-3xl font-normal tracking-tight text-foreground">
-					Certifications
-				</h2>
+		<section class="grid gap-6 border-t border-border pt-14 sm:grid-cols-2">
+			<Card className="p-6">
+				<div class="mb-5">
+					<SectionHeading id="certifications" title="Certifications" />
+				</div>
 				<ul class="space-y-2.5 text-sm leading-relaxed text-muted-foreground">
 					{
 						profile.certifications.map((cert) => (
-							<li class="flex gap-2.5 border-b border-border/70 pb-2.5">
+							<li class="flex gap-2.5 border-b border-border/70 pb-2.5 last:border-b-0 last:pb-0">
 								<span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-border-strong" aria-hidden="true" />
 								{cert.url ? (
 									<a
@@ -189,24 +264,25 @@ import { profile } from "@/data/profile";
 						))
 					}
 				</ul>
-			</div>
+			</Card>
 
-			<div>
-				<p class="font-mono text-xs text-brand">05</p>
-				<h2 class="mt-1 mb-6 font-serif text-3xl font-normal tracking-tight text-foreground">
-					Community
-				</h2>
+			<Card className="p-6">
+				<div class="mb-5">
+					<SectionHeading id="community" title="Community" />
+				</div>
 				<ul class="space-y-3">
 					{
 						profile.community.map((item) => (
-							<li class="border-b border-border/70 pb-3">
+							<li class="border-b border-border/70 pb-3 last:border-b-0 last:pb-0">
 								<p class="font-medium text-sm text-foreground">{item.organization}</p>
-								<p class="font-mono text-xs text-muted-foreground">{item.role}</p>
+								<Badge variant="outline" className="mt-1.5 text-[11px]">
+									{item.role}
+								</Badge>
 							</li>
 						))
 					}
 				</ul>
-			</div>
+			</Card>
 		</section>
 	</section>
 </BaseLayout>

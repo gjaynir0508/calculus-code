@@ -1,0 +1,140 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import LogoMark from "@/components/LogoMark.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
+import { badgeVariants } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { profile } from "@/data/profile";
+import { getBuildDate, getBuildSha, getInstalledStackVersions } from "@/lib/build-info";
+
+const buildSha = getBuildSha();
+const buildDate = getBuildDate();
+const stackVersions = getInstalledStackVersions();
+
+const metaRows = [
+	{ label: "Build", value: buildSha },
+	{ label: "Build date", value: buildDate },
+	{ label: "Typography", value: "Newsreader, Inter, JetBrains Mono" },
+	{ label: "Hosting", value: "Vercel" },
+];
+---
+
+<BaseLayout
+	title={`Credits — ${profile.siteName}`}
+	description="Colophon, live stack versions, build details, logo story, and design inspirations behind Calculus Code."
+>
+	<section class="mx-auto max-w-3xl px-5 pt-14 pb-16 sm:px-8 sm:pt-20">
+		<header class="mb-14 space-y-4">
+			<p class="font-mono text-xs tracking-wider text-brand uppercase">Colophon</p>
+			<h1 class="font-serif text-4xl font-normal tracking-tight text-foreground sm:text-5xl">
+				Credits &amp; Build Info
+			</h1>
+			<p class="text-base leading-relaxed text-muted-foreground">
+				A small note on how this site is built, what powers it, and who inspired parts of it.
+			</p>
+		</header>
+
+		<section class="border-t border-border py-10">
+			<div class="mb-6">
+				<SectionHeading id="the-mark" title="The Mark" />
+			</div>
+			<Card className="flex flex-row items-start gap-4 bg-surface/60 p-5 text-sm">
+				<LogoMark class="mt-0.5 h-8 w-8 shrink-0 text-brand" />
+				<p class="leading-relaxed text-muted-foreground">
+					The logo doubles as a <strong class="font-medium text-foreground">pencil</strong> and the
+					mathematical symbol <strong class="font-mono font-medium text-foreground">&forall;</strong>{" "}
+					(<em>&ldquo;for all&rdquo;</em>). It represents the idea that maths is for all &mdash; and
+					writing about software and math should stay clear, honest, and open to everyone.
+				</p>
+			</Card>
+		</section>
+
+		<section class="border-t border-border py-10">
+			<div class="mb-6">
+				<SectionHeading id="under-the-hood" title="Under the Hood" />
+			</div>
+			<Card className="divide-y divide-border overflow-hidden">
+				{
+					metaRows.map((row) => (
+						<div class="grid grid-cols-[130px_1fr] gap-4 px-5 py-3 text-sm sm:grid-cols-[170px_1fr]">
+							<span class="font-mono text-xs text-muted-foreground">{row.label}</span>
+							<span class="font-mono text-xs text-foreground">{row.value}</span>
+						</div>
+					))
+				}
+				<div class="grid grid-cols-[130px_1fr] gap-4 px-5 py-3.5 text-sm sm:grid-cols-[170px_1fr]">
+					<span class="font-mono text-xs text-muted-foreground">Packages</span>
+					<div class="flex flex-wrap gap-1.5">
+						{
+							stackVersions.map((pkg) => (
+								<span class={cn(badgeVariants({ variant: "secondary" }), "font-mono text-[11px]")}>
+									{pkg.name}@{pkg.version}
+								</span>
+							))
+						}
+					</div>
+				</div>
+				<div class="grid grid-cols-[130px_1fr] gap-4 px-5 py-3.5 text-sm sm:grid-cols-[170px_1fr]">
+					<span class="font-mono text-xs text-muted-foreground">For agents</span>
+					<div class="flex flex-wrap gap-2">
+						<a href="/llms.txt" class={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-7 font-mono text-[11px]")}>
+							llms.txt
+						</a>
+						<a href="/rss.xml" class={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-7 font-mono text-[11px]")}>
+							rss.xml
+						</a>
+						<a href="/sitemap-index.xml" class={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-7 font-mono text-[11px]")}>
+							sitemap-index.xml
+						</a>
+					</div>
+				</div>
+			</Card>
+		</section>
+
+		<section class="border-t border-border py-10">
+			<div class="mb-6">
+				<SectionHeading id="inspiration" title="Inspiration" />
+			</div>
+			<Card className="divide-y divide-border overflow-hidden">
+				<div class="p-5 text-sm leading-relaxed text-muted-foreground">
+					<a
+						href="https://chanhdai.com/"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-brand"
+					>
+						chanhdai.com
+					</a>{" "}
+					&mdash; Inspiration for the &#8984;K command palette, grouped experience timeline, live
+					local clock, bookmarks shelf, pinned package versions, and <code>llms.txt</code>.
+				</div>
+				<div class="p-5 text-sm leading-relaxed text-muted-foreground">
+					<a
+						href="https://wizaye.is-a.dev/"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-brand"
+					>
+						wizaye.is-a.dev
+					</a>{" "}
+					&mdash; Inspiration for the minimal footer with build SHA and back-to-top button, the theme
+					selector, code block language headers, and expandable Mermaid diagrams.
+				</div>
+				<div class="p-5 text-sm leading-relaxed text-muted-foreground">
+					<a
+						href="https://mohammed-imaduddin.com/blog/"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-brand"
+					>
+						mohammed-imaduddin.com
+					</a>{" "}
+					&mdash; Inspiration for section heading markers and straightforward personal engineering
+					writing.
+				</div>
+			</Card>
+		</section>
+	</section>
+</BaseLayout>

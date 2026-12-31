@@ -1,4 +1,6 @@
 ---
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
 interface Props {
 	title?: string;
 	tone?: "note" | "tip" | "warning";
@@ -6,11 +8,11 @@ interface Props {
 
 const { title, tone = "note" } = Astro.props;
 
-const toneClasses = {
-	note: "border-brand/50 bg-brand-soft/60",
-	tip: "border-border-strong bg-surface",
-	warning: "border-amber-600/50 bg-amber-50/70 dark:bg-amber-950/25",
-};
+const variantMap = {
+	note: "default",
+	tip: "tip",
+	warning: "warning",
+} as const;
 
 const labelMap = {
 	note: "Note",
@@ -19,16 +21,9 @@ const labelMap = {
 };
 ---
 
-<aside
-	class:list={[
-		"not-prose my-7 rounded-r-md border-l-2 px-5 py-4 text-sm leading-relaxed text-foreground",
-		toneClasses[tone],
-	]}
->
-	<p class="mb-1.5 font-mono text-xs font-medium uppercase tracking-wider text-brand">
-		{title ?? labelMap[tone]}
-	</p>
-	<div class="text-foreground/90 [&_p]:m-0 [&_p+p]:mt-2">
+<Alert variant={variantMap[tone]} className="not-prose my-7">
+	<AlertTitle>{title ?? labelMap[tone]}</AlertTitle>
+	<AlertDescription>
 		<slot />
-	</div>
-</aside>
+	</AlertDescription>
+</Alert>

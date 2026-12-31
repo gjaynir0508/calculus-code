@@ -1,8 +1,11 @@
 ---
 import "katex/dist/katex.min.css";
 import type { MarkdownHeading } from "astro";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Copy } from "lucide-react";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { badgeVariants } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { profile } from "@/data/profile";
 import { formatDate, slugifyTag } from "@/lib/format";
 
@@ -60,13 +63,47 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 	</div>
 
 	<article class="mx-auto max-w-5xl px-5 pt-12 pb-16 sm:px-8 sm:pt-16">
-		<a
-			href="/blog"
-			class="mb-10 inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
-		>
-			<ArrowLeft className="h-3.5 w-3.5" />
-			Back to blog
-		</a>
+		<div class="mb-10 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+			<a
+				href="/blog"
+				class={cn(buttonVariants({ variant: "ghost", size: "sm" }), "font-mono")}
+			>
+				<ArrowLeft className="h-3.5 w-3.5" />
+				Blog
+			</a>
+
+			<div class="flex items-center gap-2">
+				<button
+					type="button"
+					id="copy-page-button"
+					class={cn(buttonVariants({ variant: "outline", size: "sm" }), "font-mono")}
+					aria-label="Copy article text"
+				>
+					<Copy className="h-3.5 w-3.5" />
+					<span>Copy page</span>
+				</button>
+				{prevPost && (
+					<a
+						href={`/blog/${prevPost.id}`}
+						title={`Older: ${prevPost.title}`}
+						aria-label={`Older post: ${prevPost.title}`}
+						class={buttonVariants({ variant: "outline", size: "icon" })}
+					>
+						<ArrowLeft className="h-3.5 w-3.5" />
+					</a>
+				)}
+				{nextPost && (
+					<a
+						href={`/blog/${nextPost.id}`}
+						title={`Newer: ${nextPost.title}`}
+						aria-label={`Newer post: ${nextPost.title}`}
+						class={buttonVariants({ variant: "outline", size: "icon" })}
+					>
+						<ArrowRight className="h-3.5 w-3.5" />
+					</a>
+				)}
+			</div>
+		</div>
 
 		<header class="max-w-3xl space-y-5">
 			<div class="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
@@ -92,7 +129,10 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 					tags.map((tag) => (
 						<a
 							href={`/blog/tags/${slugifyTag(tag)}`}
-							class="rounded border border-border bg-surface px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-brand/60 hover:text-brand"
+							class={cn(
+								badgeVariants({ variant: "secondary" }),
+								"py-1 text-muted-foreground hover:border-brand/60 hover:text-brand",
+							)}
 						>
 							#{tag}
 						</a>
@@ -212,101 +252,286 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 		)}
 	</article>
 
-	<script is:inline>
-		(() => {
-			const initArticle = () => {
-				if (typeof window.__articleCleanup === "function") {
-					window.__articleCleanup();
-					window.__articleCleanup = null;
+	<div id="mermaid-modal" class="mermaid-modal" role="dialog" aria-modal="true" aria-label="Expanded Mermaid diagram" hidden>
+		<div class="mermaid-modal-panel">
+			<div class="mermaid-card-header">
+				<span>mermaid &middot; expanded view</span>
+				<button
+					type="button"
+					id="mermaid-modal-close"
+					class="code-copy-button"
+					aria-label="Close expanded diagram"
+				>
+					Close &times;
+				</button>
+			</div>
+			<div id="mermaid-modal-body" class="mermaid-modal-body"></div>
+		</div>
+	</div>
+
+	<script>
+		declare global {
+			interface Window {
+				__articleCleanup?: (() => void) | null;
+				__articleTransitionsBound?: boolean;
+				__mermaidThemeBound?: boolean;
+			}
+		}
+
+		const renderMermaidBlocks = async () => {
+			const cards = Array.from(document.querySelectorAll<HTMLElement>(".mermaid-card[data-source]"));
+			if (cards.length === 0) return;
+
+			const { default: mermaid } = await import("mermaid");
+			const isDark = document.documentElement.classList.contains("dark");
+			mermaid.initialize({
+				startOnLoad: false,
+				theme: isDark ? "dark" : "neutral",
+				securityLevel: "strict",
+				fontFamily: '"Inter", system-ui, sans-serif',
+			});
+
+			for (let i = 0; i < cards.length; i++) {
+				const card = cards[i];
+				const source = card.dataset.source ?? "";
+				const canvas = card.querySelector<HTMLElement>(".mermaid-canvas");
+				if (!canvas || !source) continue;
+				try {
+					const { svg } = await mermaid.render(`mermaid-svg-${Date.now()}-${i}`, source);
+					canvas.innerHTML = svg;
+				} catch {
+					const pre = document.createElement("pre");
+					pre.className = "p-4 font-mono text-xs text-muted-foreground overflow-x-auto";
+					pre.textContent = source;
+					canvas.replaceChildren(pre);
 				}
+			}
+		};
 
-				const cleanups = [];
+		const openMermaidModal = (svgMarkup: string) => {
+			const modal = document.getElementById("mermaid-modal");
+			const body = document.getElementById("mermaid-modal-body");
+			if (!modal || !body) return;
+			body.innerHTML = svgMarkup;
+			modal.hidden = false;
+			document.body.style.overflow = "hidden";
+		};
 
-				// Reading progress bar
-				const progressBar = document.getElementById("reading-progress");
-				const articleEl = document.getElementById("article-content");
-				if (progressBar && articleEl) {
-					const updateProgress = () => {
-						const rect = articleEl.getBoundingClientRect();
-						const total = Math.max(1, articleEl.offsetHeight - window.innerHeight * 0.65);
-						const scrolled = Math.min(total, Math.max(0, -rect.top + 80));
-						progressBar.style.width = `${(scrolled / total) * 100}%`;
-					};
-					window.addEventListener("scroll", updateProgress, { passive: true });
-					cleanups.push(() => window.removeEventListener("scroll", updateProgress));
-					updateProgress();
-				}
+		const closeMermaidModal = () => {
+			const modal = document.getElementById("mermaid-modal");
+			if (!modal || modal.hidden) return;
+			modal.hidden = true;
+			document.body.style.overflow = "";
+		};
 
-				// Copy-code buttons for Shiki <pre> blocks
-				const codeBlocks = document.querySelectorAll("#article-content pre");
-				codeBlocks.forEach((pre) => {
-					if (pre.parentElement?.classList.contains("code-block-wrapper")) return;
-					const wrapper = document.createElement("div");
-					wrapper.className = "code-block-wrapper";
-					pre.parentNode?.insertBefore(wrapper, pre);
-					wrapper.appendChild(pre);
-
-					const button = document.createElement("button");
-					button.type = "button";
-					button.className = "code-copy-button";
-					button.textContent = "Copy";
-					button.setAttribute("aria-label", "Copy code snippet");
-
-					button.addEventListener("click", async () => {
-						const code = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
-						try {
-							await navigator.clipboard.writeText(code);
-							button.textContent = "Copied";
-							button.dataset.copied = "true";
-							setTimeout(() => {
-								button.textContent = "Copy";
-								delete button.dataset.copied;
-							}, 1800);
-						} catch {
-							button.textContent = "Failed";
-							setTimeout(() => {
-								button.textContent = "Copy";
-							}, 1500);
-						}
-					});
-
-					wrapper.appendChild(button);
-				});
-
-				// Highlight active heading in TOC
-				const tocLinks = document.querySelectorAll("[data-toc-link]");
-				if (tocLinks.length > 0 && "IntersectionObserver" in window) {
-					const observer = new IntersectionObserver(
-						(entries) => {
-							for (const entry of entries) {
-								if (entry.isIntersecting) {
-									const id = entry.target.id;
-									tocLinks.forEach((link) => {
-										const active = link.getAttribute("data-toc-link") === id;
-										link.classList.toggle("text-brand", active);
-										link.classList.toggle("font-medium", active);
-										link.classList.toggle("text-muted-foreground", !active);
-									});
-								}
-							}
-						},
-						{ rootMargin: "-80px 0px -65% 0px", threshold: 0 },
-					);
-					document
-						.querySelectorAll("#article-content h2[id], #article-content h3[id]")
-						.forEach((h) => observer.observe(h));
-					cleanups.push(() => observer.disconnect());
-				}
-
-				window.__articleCleanup = () => cleanups.forEach((fn) => fn());
-			};
-
-			if (!window.__articleTransitionsBound) {
-				window.__articleTransitionsBound = true;
-				document.addEventListener("astro:page-load", initArticle);
+		const initArticle = () => {
+			if (typeof window.__articleCleanup === "function") {
+				window.__articleCleanup();
+				window.__articleCleanup = null;
 			}
 
-			initArticle();
-		})();
+			const cleanups: Array<() => void> = [];
+
+			// Reading progress bar & article container
+			const progressBar = document.getElementById("reading-progress");
+			const articleEl = document.getElementById("article-content");
+
+			// Copy page button
+			const copyPageBtn = document.getElementById("copy-page-button");
+			if (copyPageBtn && !copyPageBtn.dataset.bound) {
+				copyPageBtn.dataset.bound = "true";
+				copyPageBtn.addEventListener("click", async () => {
+					const label = copyPageBtn.querySelector("span");
+					const titleText = document.querySelector("article h1")?.textContent?.trim() ?? document.title;
+					const bodyText = articleEl?.innerText ?? "";
+					const payload = `# ${titleText}\n\nSource: ${window.location.href}\n\n${bodyText}`;
+					try {
+						await navigator.clipboard.writeText(payload);
+						if (label) label.textContent = "Copied";
+						setTimeout(() => {
+							if (label) label.textContent = "Copy page";
+						}, 1600);
+					} catch {
+						if (label) label.textContent = "Failed";
+						setTimeout(() => {
+							if (label) label.textContent = "Copy page";
+						}, 1500);
+					}
+				});
+			}
+			if (progressBar && articleEl) {
+				const updateProgress = () => {
+					const rect = articleEl.getBoundingClientRect();
+					const total = Math.max(1, articleEl.offsetHeight - window.innerHeight * 0.65);
+					const scrolled = Math.min(total, Math.max(0, -rect.top + 80));
+					progressBar.style.width = `${(scrolled / total) * 100}%`;
+				};
+				window.addEventListener("scroll", updateProgress, { passive: true });
+				cleanups.push(() => window.removeEventListener("scroll", updateProgress));
+				updateProgress();
+			}
+
+			// Heading deep-link anchors (#)
+			document
+				.querySelectorAll<HTMLElement>(
+					"#article-content h2[id], #article-content h3[id], #article-content h4[id]",
+				)
+				.forEach((heading) => {
+					if (heading.querySelector(".heading-deeplink")) return;
+					const anchor = document.createElement("a");
+					anchor.href = `#${heading.id}`;
+					anchor.dataset.sectionLink = heading.id;
+					anchor.className = "heading-deeplink";
+					anchor.setAttribute("aria-label", `Copy link to ${heading.textContent?.trim() ?? "section"}`);
+					anchor.title = "Copy link to section";
+					anchor.textContent = "#";
+					heading.appendChild(anchor);
+				});
+
+			// Convert mermaid fenced blocks & wrap code blocks with language label + Copy button
+			const codeBlocks = document.querySelectorAll<HTMLPreElement>("#article-content pre");
+			let hasMermaid = false;
+			codeBlocks.forEach((pre) => {
+				if (
+					pre.parentElement?.classList.contains("code-block-wrapper") ||
+					pre.parentElement?.classList.contains("mermaid-card")
+				) {
+					return;
+				}
+
+				const langAttr = pre.getAttribute("data-language")?.trim().toLowerCase() ?? "";
+				const codeEl = pre.querySelector("code");
+				const codeText = codeEl?.textContent ?? pre.textContent ?? "";
+
+				if (langAttr === "mermaid") {
+					hasMermaid = true;
+					const card = document.createElement("figure");
+					card.className = "mermaid-card not-prose";
+					card.dataset.source = codeText;
+
+					const header = document.createElement("div");
+					header.className = "mermaid-card-header";
+					const label = document.createElement("span");
+					label.textContent = "mermaid";
+					const expandBtn = document.createElement("button");
+					expandBtn.type = "button";
+					expandBtn.className = "code-copy-button";
+					expandBtn.textContent = "Expand";
+					expandBtn.setAttribute("aria-label", "Expand Mermaid diagram");
+					expandBtn.addEventListener("click", () => {
+						const svg = card.querySelector(".mermaid-canvas")?.innerHTML ?? "";
+						if (svg) openMermaidModal(svg);
+					});
+					header.append(label, expandBtn);
+
+					const canvas = document.createElement("div");
+					canvas.className = "mermaid-canvas";
+					card.append(header, canvas);
+					pre.replaceWith(card);
+					return;
+				}
+
+				const wrapper = document.createElement("div");
+				wrapper.className = "code-block-wrapper not-prose";
+
+				const header = document.createElement("div");
+				header.className = "code-block-header";
+
+				const langLabel = document.createElement("span");
+				langLabel.className = "code-lang-label";
+				langLabel.textContent = langAttr && langAttr !== "plaintext" ? langAttr : "text";
+
+				const button = document.createElement("button");
+				button.type = "button";
+				button.className = "code-copy-button";
+				button.textContent = "Copy";
+				button.setAttribute("aria-label", "Copy code snippet");
+				button.addEventListener("click", async () => {
+					try {
+						await navigator.clipboard.writeText(codeText);
+						button.textContent = "Copied";
+						button.dataset.copied = "true";
+						setTimeout(() => {
+							button.textContent = "Copy";
+							delete button.dataset.copied;
+						}, 1800);
+					} catch {
+						button.textContent = "Failed";
+						setTimeout(() => {
+							button.textContent = "Copy";
+						}, 1500);
+					}
+				});
+
+				header.append(langLabel, button);
+				pre.parentNode?.insertBefore(wrapper, pre);
+				wrapper.append(header, pre);
+			});
+
+			if (hasMermaid) {
+				void renderMermaidBlocks();
+			}
+
+			// Mermaid modal close wiring
+			const modal = document.getElementById("mermaid-modal");
+			const closeBtn = document.getElementById("mermaid-modal-close");
+			if (modal && !modal.dataset.bound) {
+				modal.dataset.bound = "true";
+				modal.addEventListener("click", (e) => {
+					if (e.target === modal) closeMermaidModal();
+				});
+			}
+			if (closeBtn && !closeBtn.dataset.bound) {
+				closeBtn.dataset.bound = "true";
+				closeBtn.addEventListener("click", closeMermaidModal);
+			}
+
+			// Highlight active heading in TOC
+			const tocLinks = document.querySelectorAll("[data-toc-link]");
+			if (tocLinks.length > 0 && "IntersectionObserver" in window) {
+				const observer = new IntersectionObserver(
+					(entries) => {
+						for (const entry of entries) {
+							if (entry.isIntersecting) {
+								const id = entry.target.id;
+								tocLinks.forEach((link) => {
+									const active = link.getAttribute("data-toc-link") === id;
+									link.classList.toggle("text-brand", active);
+									link.classList.toggle("font-medium", active);
+									link.classList.toggle("text-muted-foreground", !active);
+								});
+							}
+						}
+					},
+					{ rootMargin: "-80px 0px -65% 0px", threshold: 0 },
+				);
+				document
+					.querySelectorAll("#article-content h2[id], #article-content h3[id]")
+					.forEach((h) => observer.observe(h));
+				cleanups.push(() => observer.disconnect());
+			}
+
+			window.__articleCleanup = () => {
+				closeMermaidModal();
+				cleanups.forEach((fn) => fn());
+			};
+		};
+
+		if (!window.__articleTransitionsBound) {
+			window.__articleTransitionsBound = true;
+			document.addEventListener("astro:page-load", initArticle);
+			document.addEventListener("keydown", (event) => {
+				if (event.key === "Escape") closeMermaidModal();
+			});
+		}
+
+		if (!window.__mermaidThemeBound) {
+			window.__mermaidThemeBound = true;
+			window.addEventListener("theme-change", () => {
+				void renderMermaidBlocks();
+			});
+		}
+
+		initArticle();
 	</script>
 </BaseLayout>

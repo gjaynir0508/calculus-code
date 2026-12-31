@@ -1,8 +1,10 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import { getCollection } from "astro:content";
 import "@/styles/globals.css";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
+import { CommandPalette, type CommandItemData } from "@/components/CommandPalette";
 import { profile } from "@/data/profile";
 
 interface Props {
@@ -11,7 +13,6 @@ interface Props {
 	ogImage?: string;
 	type?: "website" | "article";
 	publishedTime?: string;
-	includeKatex?: boolean;
 }
 
 const {
@@ -20,11 +21,49 @@ const {
 	ogImage = "/images/cover-calculus.jpg",
 	type = "website",
 	publishedTime,
-	includeKatex = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://calculuscode.dev");
 const socialImageURL = new URL(ogImage, Astro.site ?? "https://calculuscode.dev");
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection("blog"))
+	.filter((p) => !p.data.draft)
+	.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const commandItems: CommandItemData[] = [
+	{ id: "page-home", group: "Pages", label: "Home", description: "/", href: "/" },
+	{ id: "page-projects", group: "Pages", label: "Projects", description: "/projects", href: "/projects" },
+	{ id: "page-blog", group: "Pages", label: "Blog", description: "/blog", href: "/blog" },
+	{ id: "page-about", group: "Pages", label: "About", description: "/about", href: "/about" },
+	{ id: "page-bookmarks", group: "Pages", label: "Bookmarks", description: "/bookmarks", href: "/bookmarks" },
+	{ id: "page-credits", group: "Pages", label: "Credits & Build Info", description: "/credits", href: "/credits" },
+	...projects.map((p) => ({
+		id: `project-${p.id}`,
+		group: "Projects" as const,
+		label: p.data.title,
+		description: p.data.category,
+		href: `/projects/${p.id}`,
+		keywords: p.data.stack.join(" "),
+	})),
+	...posts.map((post) => ({
+		id: `post-${post.id}`,
+		group: "Writing" as const,
+		label: post.data.title,
+		description: post.data.source ?? "Blog",
+		href: post.data.externalUrl ?? `/blog/${post.id}`,
+		external: Boolean(post.data.externalUrl),
+		keywords: post.data.tags.join(" "),
+	})),
+	{ id: "theme-system", group: "Theme", label: "Theme: System", action: "theme-system", keywords: "os auto" },
+	{ id: "theme-light", group: "Theme", label: "Theme: Light", action: "theme-light" },
+	{ id: "theme-dark", group: "Theme", label: "Theme: Dark", action: "theme-dark" },
+	{ id: "action-copy-svg", group: "Actions", label: "Copy ∀ logo mark as SVG", action: "copy-svg", keywords: "brand pencil logo" },
+	{ id: "action-rss", group: "Actions", label: "RSS Feed", description: "/rss.xml", href: "/rss.xml" },
+	{ id: "action-llms", group: "Actions", label: "llms.txt", description: "/llms.txt", href: "/llms.txt", keywords: "agents markdown" },
+	{ id: "action-github", group: "Actions", label: "GitHub", href: profile.socials.github, external: true },
+	{ id: "action-linkedin", group: "Actions", label: "LinkedIn", href: profile.socials.linkedin, external: true },
+];
 ---
 
 <!doctype html>
@@ -67,24 +106,78 @@ const socialImageURL = new URL(ogImage, Astro.site ?? "https://calculuscode.dev"
 
 		<script is:inline>
 			(() => {
-				const applyInitialTheme = () => {
+				const getStoredThemeMode = () => {
 					try {
-						const stored = localStorage.getItem("theme");
-						const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-						const useDark = stored ? stored === "dark" : prefersDark;
-						document.documentElement.classList.toggle("dark", useDark);
+						const v = localStorage.getItem("theme");
+						if (v === "light" || v === "dark" || v === "system") return v;
 					} catch {
-						// Keep current class / default light theme if storage is unavailable
+						// Ignore storage errors
 					}
+					return window.__themeMode || "system";
 				};
 
-				applyInitialTheme();
+				const resolveDark = (mode) => {
+					if (mode === "dark") return true;
+					if (mode === "light") return false;
+					return window.matchMedia("(prefers-color-scheme: dark)").matches;
+				};
 
-				if (!window.__themeSwapBound) {
-					window.__themeSwapBound = true;
+				window.__getThemeMode = getStoredThemeMode;
+				window.__applyThemeMode = (mode, persist = true) => {
+					const normalized = mode === "light" || mode === "dark" ? mode : "system";
+					window.__themeMode = normalized;
+					const isDark = resolveDark(normalized);
+					document.documentElement.classList.toggle("dark", isDark);
+					document.documentElement.dataset.themeMode = normalized;
+					if (persist) {
+						try {
+							localStorage.setItem("theme", normalized);
+						} catch {
+							// Ignore storage errors
+						}
+					}
+					window.dispatchEvent(new CustomEvent("theme-change", { detail: { mode: normalized, isDark } }));
+				};
+
+				// Apply immediately before first paint
+				window.__applyThemeMode(getStoredThemeMode(), false);
+
+				if (!window.__baseGlobalListenersBound) {
+					window.__baseGlobalListenersBound = true;
+
 					document.addEventListener("astro:before-swap", (event) => {
-						const isDark = document.documentElement.classList.contains("dark");
+						const mode = window.__themeMode || getStoredThemeMode();
+						const isDark = resolveDark(mode);
 						event.newDocument.documentElement.classList.toggle("dark", isDark);
+						event.newDocument.documentElement.dataset.themeMode = mode;
+					});
+
+					const mql = window.matchMedia("(prefers-color-scheme: dark)");
+					mql.addEventListener?.("change", () => {
+						if ((window.__themeMode || "system") === "system") {
+							window.__applyThemeMode("system", false);
+						}
+					});
+
+					document.addEventListener("click", async (event) => {
+						const link = event.target.closest?.("a[data-section-link]");
+						if (!link) return;
+						const id = link.getAttribute("data-section-link");
+						if (!id) return;
+						const url = `${window.location.origin}${window.location.pathname}#${id}`;
+						history.replaceState(null, "", `#${id}`);
+						try {
+							await navigator.clipboard.writeText(url);
+							const orig = link.textContent;
+							link.textContent = "✓";
+							link.dataset.copied = "true";
+							setTimeout(() => {
+								link.textContent = orig;
+								delete link.dataset.copied;
+							}, 1200);
+						} catch {
+							// Hash was already updated
+						}
 					});
 				}
 			})();
@@ -102,5 +195,6 @@ const socialImageURL = new URL(ogImage, Astro.site ?? "https://calculuscode.dev"
 			<slot />
 		</main>
 		<Footer />
+		<CommandPalette client:load items={commandItems} transition:persist="cmd-palette" />
 	</body>
 </html>

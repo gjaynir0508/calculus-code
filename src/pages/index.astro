@@ -1,42 +1,66 @@
 ---
 import { getCollection } from "astro:content";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Award, GraduationCap } from "lucide-react";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import LogoMark from "@/components/LogoMark.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { Badge, badgeVariants } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { profile } from "@/data/profile";
 import { formatDate, getReadingTime } from "@/lib/format";
 
-const featuredProjects = (await getCollection("projects"))
-	.sort((a, b) => a.data.order - b.data.order)
-	.filter((p) => p.data.featured)
-	.slice(0, 3);
+const allProjects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const featuredProjects = allProjects.filter((p) => p.data.featured).slice(0, 3);
 
-const recentPosts = (await getCollection("blog"))
+const allPosts = (await getCollection("blog"))
 	.filter((p) => !p.data.draft)
-	.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
-	.slice(0, 3);
+	.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const recentPosts = allPosts.slice(0, 3);
 ---
 
 <BaseLayout>
 	<!-- Hero -->
 	<section class="mx-auto max-w-5xl px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-20">
-		<div class="fade-in max-w-3xl space-y-5">
-			<p class="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-				{profile.name} &mdash; {profile.roleHeadline}
-			</p>
+		<div class="fade-in max-w-3xl space-y-6">
+			<div class="flex items-center gap-3.5">
+				<Avatar className="size-11 shrink-0">
+					<AvatarImage src="/images/avatar.png" alt={`${profile.name} avatar`} width="44" height="44" />
+				</Avatar>
+				<p class="min-w-0 font-mono text-[11px] leading-relaxed tracking-wider text-muted-foreground uppercase sm:text-xs">
+					<span class="block whitespace-nowrap text-xs font-medium text-foreground sm:text-sm">
+						{profile.name}
+					</span>
+					<span class="block">SWE-I @ JPMC</span>
+				</p>
+			</div>
 
 			<h1 class="font-serif text-4xl leading-[1.12] font-normal tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem]">
 				{profile.heroStatement}
 			</h1>
 
-			<p class="max-w-2xl whitespace-pre-line text-base leading-relaxed text-muted-foreground sm:text-[1.05rem]">
-				{profile.heroIntro}
-			</p>
+			<div class="flex flex-wrap items-center gap-2" aria-label="Highlights">
+				{
+					profile.heroBadges.map((badge, index) => (
+						<Badge variant={index === 1 ? "brand" : "secondary"} className="px-3 py-1">
+							{index === 0 ? (
+								<GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+							) : (
+								<Award className="h-3.5 w-3.5" aria-hidden="true" />
+							)}
+							{badge}
+						</Badge>
+					))
+				}
+			</div>
 
-			<div class="flex flex-col gap-3 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+			<div class="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
 				<a
 					href="/blog"
 					id="hero-read-blog"
-					class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 sm:w-auto"
+					class={cn(buttonVariants({ variant: "default", size: "lg" }), "w-full sm:w-auto")}
 				>
 					Read the blog
 					<ArrowRight className="h-4 w-4" />
@@ -44,14 +68,14 @@ const recentPosts = (await getCollection("blog"))
 				<a
 					href="/projects"
 					id="hero-view-projects"
-					class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border-strong bg-transparent px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface sm:w-auto"
+					class={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto")}
 				>
 					Selected projects
 				</a>
 				<a
 					href="/about"
 					id="hero-about-me"
-					class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-secondary sm:w-auto"
+					class={cn(buttonVariants({ variant: "secondary", size: "lg" }), "w-full sm:w-auto")}
 				>
 					About me
 				</a>
@@ -63,12 +87,7 @@ const recentPosts = (await getCollection("blog"))
 	<section class="border-t border-border">
 		<div class="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
 			<div class="mb-10 flex items-baseline justify-between gap-4">
-				<div>
-					<p class="font-mono text-xs text-brand">01</p>
-					<h2 class="mt-1 font-serif text-3xl font-normal tracking-tight text-foreground">
-						Selected Work
-					</h2>
-				</div>
+				<SectionHeading id="selected-work" title="Selected Work" count={allProjects.length} />
 				<a
 					href="/projects"
 					class="editorial-link shrink-0 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
@@ -77,31 +96,33 @@ const recentPosts = (await getCollection("blog"))
 				</a>
 			</div>
 
-			<div class="divide-y divide-border border-y border-border">
+			<div class="grid gap-4">
 				{
 					featuredProjects.map((project) => (
-						<article class="group grid gap-3 py-6 sm:grid-cols-[120px_1fr_auto] sm:items-start sm:gap-8">
-							<div class="flex items-center gap-3 font-mono text-xs text-muted-foreground sm:flex-col sm:items-start sm:gap-1 sm:pt-1">
-								<span>{project.data.year}</span>
-								<span class="whitespace-nowrap text-brand">{project.data.category}</span>
+						<Card className="group transition-all hover:border-border-strong hover:shadow-sm">
+							<div class="grid gap-3 p-6 sm:grid-cols-[128px_1fr_auto] sm:items-start sm:gap-6">
+								<div class="flex items-center gap-2 sm:flex-col sm:items-start sm:gap-1.5">
+									<span class="font-mono text-xs text-muted-foreground">{project.data.year}</span>
+									<span class={badgeVariants({ variant: "brand" })}>{project.data.category}</span>
+								</div>
+								<div class="space-y-1.5">
+									<h3 class="font-serif text-2xl font-normal tracking-tight text-foreground transition-colors group-hover:text-brand">
+										<a href={`/projects/${project.id}`}>{project.data.title}</a>
+									</h3>
+									<p class="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+										{project.data.summary}
+									</p>
+								</div>
+								<a
+									href={`/projects/${project.id}`}
+									aria-label={`Read about ${project.data.title}`}
+									class={cn(buttonVariants({ variant: "ghost", size: "sm" }), "w-fit font-mono text-xs")}
+								>
+									Details
+									<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+								</a>
 							</div>
-							<div class="space-y-1.5">
-								<h3 class="font-serif text-2xl font-normal tracking-tight text-foreground transition-colors group-hover:text-brand">
-									<a href={`/projects/${project.id}`}>{project.data.title}</a>
-								</h3>
-								<p class="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-									{project.data.summary}
-								</p>
-							</div>
-							<a
-								href={`/projects/${project.id}`}
-								aria-label={`Read about ${project.data.title}`}
-								class="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground transition-colors group-hover:text-brand sm:pt-1.5"
-							>
-								Details
-								<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-							</a>
-						</article>
+						</Card>
 					))
 				}
 			</div>
@@ -112,12 +133,7 @@ const recentPosts = (await getCollection("blog"))
 	<section class="border-t border-border bg-surface/40">
 		<div class="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
 			<div class="mb-10 flex items-baseline justify-between gap-4">
-				<div>
-					<p class="font-mono text-xs text-brand">02</p>
-					<h2 class="mt-1 font-serif text-3xl font-normal tracking-tight text-foreground">
-						Latest Writing
-					</h2>
-				</div>
+				<SectionHeading id="latest-writing" title="Latest Writing" count={allPosts.length} />
 				<a
 					href="/blog"
 					class="editorial-link shrink-0 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
@@ -128,7 +144,7 @@ const recentPosts = (await getCollection("blog"))
 
 			{
 				recentPosts.length === 0 ? (
-					<div class="rounded-lg border border-border bg-surface-elevated px-6 py-10 sm:px-8">
+					<Card className="p-8">
 						<p class="font-serif text-xl text-foreground">First posts coming soon.</p>
 						<p class="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
 							Notes on full-stack engineering, open source, and math will appear here. Subscribe via{" "}
@@ -137,9 +153,9 @@ const recentPosts = (await getCollection("blog"))
 							</a>{" "}
 							to follow along.
 						</p>
-					</div>
+					</Card>
 				) : (
-					<div class="grid gap-6 md:grid-cols-3">
+					<div class="grid gap-5 md:grid-cols-3">
 						{recentPosts.map((post) => {
 							const isExternal = Boolean(post.data.externalUrl);
 							const href = post.data.externalUrl ?? `/blog/${post.id}`;
@@ -148,62 +164,45 @@ const recentPosts = (await getCollection("blog"))
 								: {};
 
 							return (
-								<article class="group flex flex-col justify-between rounded-lg border border-border bg-surface-elevated p-6 transition-colors hover:border-border-strong">
-									<div>
-										{post.data.coverImage && (
-											<a
-												href={href}
-												{...targetProps}
-												class="mb-4 block overflow-hidden rounded-md border border-border bg-surface"
-											>
-												<img
-													src={post.data.coverImage}
-													alt={post.data.coverAlt ?? post.data.title}
-													width="640"
-													height="360"
-													loading="lazy"
-													class="editorial-artwork aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-												/>
-											</a>
-										)}
-										<div class="mb-3 flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+								<Card className="group h-full justify-between transition-all hover:border-border-strong hover:shadow-sm">
+									<CardHeader className="gap-3">
+										<div class="flex flex-wrap items-center gap-2">
 											{post.data.source && (
-												<span class="font-medium text-brand">{post.data.source}</span>
+												<Badge variant="brand">{post.data.source}</Badge>
 											)}
 											{!post.data.hideDate && (
-												<>
-													{post.data.source && <span>&middot;</span>}
-													<time datetime={post.data.pubDate.toISOString()}>
-														{formatDate(post.data.pubDate)}
-													</time>
-												</>
+												<time
+													class="font-mono text-[11px] text-muted-foreground"
+													datetime={post.data.pubDate.toISOString()}
+												>
+													{formatDate(post.data.pubDate)}
+												</time>
 											)}
 											{!isExternal && (
-												<>
-													<span>&middot;</span>
-													<span>{getReadingTime(post.body)}</span>
-												</>
+												<span class="font-mono text-[11px] text-muted-foreground">
+													{getReadingTime(post.body)}
+												</span>
 											)}
 										</div>
-										<h3 class="font-serif text-xl leading-snug font-medium tracking-tight text-foreground transition-colors group-hover:text-brand">
+										<CardTitle className="transition-colors group-hover:text-brand">
 											<a href={href} {...targetProps}>
 												{post.data.title}
 											</a>
-										</h3>
-										<p class="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-											{post.data.description}
-										</p>
-									</div>
+										</CardTitle>
+										<CardDescription>{post.data.description}</CardDescription>
+									</CardHeader>
 
-									<a
-										href={href}
-										{...targetProps}
-										class="mt-5 inline-flex items-center gap-1 font-mono text-xs text-foreground transition-colors group-hover:text-brand"
-									>
-										{isExternal ? `Read on ${post.data.source ?? "site"}` : "Read post"}
-										<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-									</a>
-								</article>
+									<CardFooter className="pt-3">
+										<a
+											href={href}
+											{...targetProps}
+											class="inline-flex items-center gap-1 font-mono text-xs text-foreground transition-colors group-hover:text-brand"
+										>
+											{isExternal ? `Read on ${post.data.source ?? "site"}` : "Read post"}
+											<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+										</a>
+									</CardFooter>
+								</Card>
 							);
 						})}
 					</div>
@@ -216,21 +215,18 @@ const recentPosts = (await getCollection("blog"))
 	<section class="border-t border-border">
 		<div class="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
 			<div class="mb-10">
-				<p class="font-mono text-xs text-brand">03</p>
-				<h2 class="mt-1 font-serif text-3xl font-normal tracking-tight text-foreground">
-					Highlights
-				</h2>
+				<SectionHeading id="highlights" title="Highlights" count={profile.highlights.length} />
 			</div>
 
-			<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 				{
 					profile.highlights.map((item) => (
-						<div class="flex flex-col justify-between border-t border-border-strong pt-4">
+						<Card className="justify-between p-5">
 							<div>
-								<p class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+								<Badge variant="outline" className="font-mono text-[10px] uppercase tracking-wider">
 									{item.label}
-								</p>
-								<p class="mt-2 font-serif text-2xl font-medium tracking-tight text-foreground">
+								</Badge>
+								<p class="mt-3 font-serif text-2xl font-medium tracking-tight text-foreground">
 									{item.url ? (
 										<a
 											href={item.url}
@@ -245,21 +241,24 @@ const recentPosts = (await getCollection("blog"))
 									)}
 								</p>
 							</div>
-							<p class="mt-2 text-xs leading-relaxed text-muted-foreground">{item.detail}</p>
-						</div>
+							<p class="mt-2.5 text-xs leading-relaxed text-muted-foreground">{item.detail}</p>
+						</Card>
 					))
 				}
 			</div>
 		</div>
 	</section>
 
-	<!-- Contact -->
+	<!-- Connect + The Mark -->
 	<section class="border-t border-border">
-		<div class="mx-auto max-w-5xl px-5 pt-16 sm:px-8 sm:pt-20">
-			<div class="flex flex-col gap-6 rounded-lg border border-border bg-surface-elevated p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+		<div class="mx-auto max-w-5xl space-y-6 px-5 pt-16 sm:px-8 sm:pt-20">
+			<Card className="flex flex-col gap-6 p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
 				<div class="max-w-lg space-y-2">
-					<p class="font-mono text-xs text-brand">04 &mdash; Connect</p>
-					<h2 class="font-serif text-2xl font-normal tracking-tight text-foreground sm:text-3xl">
+					<p class="font-mono text-xs text-brand">Connect</p>
+					<h2
+						id="connect"
+						class="scroll-mt-24 font-serif text-2xl font-normal tracking-tight text-foreground sm:text-3xl"
+					>
 						Always glad to talk software, open source, or math.
 					</h2>
 					<p class="text-sm leading-relaxed text-muted-foreground">
@@ -272,7 +271,7 @@ const recentPosts = (await getCollection("blog"))
 						target="_blank"
 						rel="noopener noreferrer"
 						id="home-contact-linkedin"
-						class="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+						class={cn(buttonVariants({ variant: "default", size: "lg" }))}
 					>
 						LinkedIn
 						<ArrowUpRight className="h-4 w-4" />
@@ -282,12 +281,20 @@ const recentPosts = (await getCollection("blog"))
 						target="_blank"
 						rel="noopener noreferrer"
 						id="home-contact-github"
-						class="inline-flex items-center gap-2 rounded-md border border-border-strong px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface"
+						class={cn(buttonVariants({ variant: "outline", size: "lg" }))}
 					>
 						GitHub
 						<ArrowUpRight className="h-4 w-4" />
 					</a>
 				</div>
+			</Card>
+
+			<div class="flex items-start gap-3.5 px-1 pt-2 text-sm text-muted-foreground">
+				<LogoMark class="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+				<p class="max-w-2xl leading-relaxed">
+					<span class="font-serif text-foreground">The mark is a pencil and the symbol &forall; (&ldquo;for all&rdquo;).</span>{" "}
+					Maths is for all &mdash; this corner of the web is written plainly, for everyone curious enough to read.
+				</p>
 			</div>
 		</div>
 	</section>

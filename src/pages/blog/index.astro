@@ -3,6 +3,9 @@ import { getCollection } from "astro:content";
 import { Rss } from "lucide-react";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { BlogList, type BlogListItem } from "@/components/BlogList";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { profile } from "@/data/profile";
 import { formatDate, getReadingTime } from "@/lib/format";
 
@@ -36,6 +39,9 @@ const posts: BlogListItem[] = (await getCollection("blog"))
 				<p class="font-mono text-xs tracking-wider text-brand uppercase">Notebook</p>
 				<h1 class="font-serif text-4xl font-normal tracking-tight text-foreground sm:text-5xl">
 					Writing &amp; Notes
+					<sup class="relative -top-[1.05em] ml-1.5 font-mono text-xs font-normal leading-none text-muted-foreground sm:text-sm">
+						({posts.length})
+					</sup>
 				</h1>
 				<p class="text-base leading-relaxed text-muted-foreground">
 					Technical write-ups on full-stack software, open source, and the mathematical ideas behind
@@ -45,7 +51,10 @@ const posts: BlogListItem[] = (await getCollection("blog"))
 
 			<a
 				href="/rss.xml"
-				class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-brand/60 hover:text-brand"
+				class={cn(
+					buttonVariants({ variant: "outline", size: "sm" }),
+					"font-mono text-muted-foreground hover:border-brand/60 hover:text-brand",
+				)}
 			>
 				<Rss className="h-3.5 w-3.5" />
 				RSS Feed
@@ -54,7 +63,7 @@ const posts: BlogListItem[] = (await getCollection("blog"))
 
 		{
 			posts.length === 0 ? (
-				<div class="rounded-lg border border-border bg-surface/50 px-6 py-14 sm:px-10">
+				<Card className="bg-surface/50 px-6 py-14 sm:px-10">
 					<p class="font-serif text-2xl text-foreground">No posts published yet.</p>
 					<p class="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
 						Essays and notes on full-stack engineering, open source, and math are on the way.
@@ -64,7 +73,7 @@ const posts: BlogListItem[] = (await getCollection("blog"))
 						</a>{" "}
 						to follow along.
 					</p>
-				</div>
+				</Card>
 			) : (
 				<BlogList client:load posts={posts} />
 			)
