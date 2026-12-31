@@ -53,12 +53,21 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 	ogImage={coverImage}
 	type="article"
 	publishedTime={pubDate.toISOString()}
+	navIsland={{
+		backHref: "/blog",
+		backLabel: "Blog",
+		title,
+		prevHref: prevPost ? `/blog/${prevPost.id}` : undefined,
+		prevTitle: prevPost?.title,
+		nextHref: nextPost ? `/blog/${nextPost.id}` : undefined,
+		nextTitle: nextPost?.title,
+	}}
 >
 	<!-- Subtle reading progress bar -->
 	<div
 		id="reading-progress"
 		aria-hidden="true"
-		class="fixed top-16 left-0 z-30 h-[2px] w-0 bg-brand transition-[width] duration-75"
+		class="fixed left-0 z-30 h-[2px] w-0 bg-brand"
 	>
 	</div>
 
@@ -73,6 +82,17 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 			</a>
 
 			<div class="flex items-center gap-2">
+				<button
+					type="button"
+					id="toggle-math-clip"
+					data-unclipped="false"
+					class={cn(buttonVariants({ variant: "outline", size: "sm" }), "hidden font-mono")}
+					aria-label="Toggle math overflow clipping"
+					aria-pressed="false"
+					title="Toggle between fitting wide equations with scroll or showing full width to zoom out"
+				>
+					<span>Full math</span>
+				</button>
 				<button
 					type="button"
 					id="copy-page-button"
@@ -105,7 +125,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 			</div>
 		</div>
 
-		<header class="max-w-3xl space-y-5">
+		<header class="mb-8 max-w-3xl space-y-5">
 			<div class="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
 				<time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
 				<span>&middot;</span>
@@ -161,7 +181,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 		<!-- Mobile collapsible TOC -->
 		{tocHeadings.length > 1 && (
-			<details class="mb-8 rounded-lg border border-border bg-surface/50 px-4 py-3 lg:hidden">
+			<details class="mt-2 mb-8 rounded-lg border border-border bg-surface/50 px-4 py-3 lg:hidden">
 				<summary class="cursor-pointer font-mono text-xs uppercase tracking-wider text-muted-foreground">
 					On this page ({tocHeadings.length})
 				</summary>
@@ -185,8 +205,8 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 		)}
 
 		<!-- Article + Sticky Desktop TOC -->
-		<div class="grid gap-12 lg:grid-cols-[minmax(0,68ch)_220px] lg:items-start">
-			<div id="article-content" class="prose editorial-prose max-w-[68ch] dark:prose-invert">
+		<div class="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-[minmax(0,68ch)_220px] lg:items-start">
+			<div id="article-content" class="prose editorial-prose min-w-0 w-full max-w-[68ch] dark:prose-invert">
 				<slot />
 			</div>
 
@@ -335,6 +355,29 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 			// Reading progress bar & article container
 			const progressBar = document.getElementById("reading-progress");
 			const articleEl = document.getElementById("article-content");
+
+			// Math overflow clipping toggle (shown only when post contains KaTeX math)
+			delete document.documentElement.dataset.mathUnclip;
+			const mathToggleBtn = document.getElementById("toggle-math-clip");
+			if (mathToggleBtn && articleEl) {
+				const hasMath = articleEl.querySelector(".katex") !== null;
+				mathToggleBtn.classList.toggle("hidden", !hasMath);
+				if (hasMath && !mathToggleBtn.dataset.bound) {
+					mathToggleBtn.dataset.bound = "true";
+					mathToggleBtn.addEventListener("click", () => {
+						const nextUnclipped = document.documentElement.dataset.mathUnclip !== "true";
+						if (nextUnclipped) {
+							document.documentElement.dataset.mathUnclip = "true";
+						} else {
+							delete document.documentElement.dataset.mathUnclip;
+						}
+						mathToggleBtn.dataset.unclipped = String(nextUnclipped);
+						mathToggleBtn.setAttribute("aria-pressed", String(nextUnclipped));
+						const span = mathToggleBtn.querySelector("span");
+						if (span) span.textContent = nextUnclipped ? "Fit math" : "Full math";
+					});
+				}
+			}
 
 			// Copy page button
 			const copyPageBtn = document.getElementById("copy-page-button");

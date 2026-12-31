@@ -4,6 +4,26 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { profile } from "@/data/profile";
 
+interface NavIslandProps {
+	backHref?: string;
+	backLabel?: string;
+	title?: string;
+	prevHref?: string;
+	prevTitle?: string;
+	nextHref?: string;
+	nextTitle?: string;
+}
+
+interface Props {
+	navIsland?: NavIslandProps;
+	pageTitle?: string;
+}
+
+const { navIsland, pageTitle } = Astro.props;
+const islandTitle =
+	navIsland?.title ??
+	(pageTitle ? pageTitle.replace(/\s+[—–-]\s+Calculus Code$/, "").trim() : profile.siteName);
+
 const navItems = [
 	{ label: "Home", href: "/" },
 	{ label: "Projects", href: "/projects" },
@@ -17,6 +37,26 @@ const pathname = Astro.url.pathname;
 function isActive(href: string) {
 	if (href === "/") return pathname === "/";
 	return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+interface BreadcrumbItem {
+	label: string;
+	href: string;
+}
+
+const segments = pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+const breadcrumbs: BreadcrumbItem[] = [{ label: "Home", href: "/" }];
+if (segments.length > 0) {
+	const top = segments[0];
+	const topLabel = top.charAt(0).toUpperCase() + top.slice(1);
+	breadcrumbs.push({ label: topLabel, href: `/${top}` });
+	if (segments.length > 1) {
+		if (top === "blog" && segments[1] === "tags" && segments[2]) {
+			breadcrumbs.push({ label: `#${segments[2]}`, href: pathname });
+		} else {
+			breadcrumbs.push({ label: islandTitle, href: pathname });
+		}
+	}
 }
 ---
 
@@ -366,6 +406,202 @@ function isActive(href: string) {
 	</nav>
 </header>
 
+<!-- Compact floating island shown when the full navbar hides on scroll -->
+<div
+	id="compact-island"
+	aria-label="Compact navigation"
+	class="pointer-events-none fixed top-2.5 left-1/2 z-40 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 -translate-y-3 items-center gap-2 rounded-full border border-border-strong bg-background/95 px-2.5 py-1.5 opacity-0 shadow-md backdrop-blur-md transition-all duration-300 ease-out"
+>
+	<!-- Left end: <- Blog (or brand home link) -->
+	{navIsland?.backHref ? (
+		<a
+			href={navIsland.backHref}
+			class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+			aria-label={`Back to ${navIsland.backLabel ?? "previous page"}`}
+		>
+			<svg
+				class="h-3.5 w-3.5"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<path d="m12 19-7-7 7-7"></path>
+				<path d="M19 12H5"></path>
+			</svg>
+			<span class="hidden sm:inline">{navIsland.backLabel ?? "Back"}</span>
+		</a>
+	) : (
+		<a
+			href="/"
+			aria-label="Calculus Code home"
+			class="inline-flex shrink-0 items-center rounded-full p-1 text-brand transition-colors hover:bg-accent"
+		>
+			<LogoMark class="h-4 w-4" />
+		</a>
+	)}
+
+	<span class="h-4 w-px shrink-0 bg-border" aria-hidden="true"></span>
+
+	<!-- Middle: logo mark + clickable breadcrumb title dropdown -->
+	<div class="relative min-w-0" id="island-breadcrumb-anchor">
+		<button
+			type="button"
+			id="island-breadcrumb-trigger"
+			aria-haspopup="menu"
+			aria-expanded="false"
+			aria-controls="island-breadcrumb-menu"
+			title="Show navigation path"
+			class="flex min-w-0 max-w-[11rem] cursor-pointer items-center gap-1.5 rounded-full px-1.5 py-0.5 transition-colors hover:bg-accent sm:max-w-[20rem] md:max-w-[26rem]"
+		>
+			{navIsland?.backHref && (
+				<span class="shrink-0 text-brand">
+					<LogoMark class="h-3.5 w-3.5" />
+				</span>
+			)}
+			<span class="truncate font-serif text-xs font-medium text-foreground sm:text-sm">
+				{islandTitle}
+			</span>
+			<svg
+				class="h-3 w-3 shrink-0 text-muted-foreground opacity-70"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<polyline points="6 9 12 15 18 9"></polyline>
+			</svg>
+		</button>
+
+		<nav
+			id="island-breadcrumb-menu"
+			aria-label="Breadcrumb"
+			class="hidden absolute left-1/2 mt-2.5 w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-hidden rounded-xl border border-border-strong bg-popover p-1.5 text-popover-foreground shadow-lg"
+		>
+			<ol class="flex flex-col gap-0.5">
+				{breadcrumbs.map((crumb, idx) => {
+					const isLast = idx === breadcrumbs.length - 1;
+					return (
+						<li class="flex items-center">
+							<a
+								href={crumb.href}
+								aria-current={isLast ? "page" : undefined}
+								class:list={[
+									"flex w-full items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs transition-colors hover:bg-accent",
+									isLast ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+								]}
+							>
+								{idx > 0 && (
+									<span class="font-mono text-[10px] text-border-strong" aria-hidden="true">
+										{idx === 1 ? "›" : "››"}
+									</span>
+								)}
+								<span class="truncate">{crumb.label}</span>
+							</a>
+						</li>
+					);
+				})}
+			</ol>
+		</nav>
+	</div>
+
+	<span class="h-4 w-px shrink-0 bg-border" aria-hidden="true"></span>
+
+	<!-- Right end: < and > for blog posts, or Search button elsewhere -->
+	{navIsland?.backHref ? (
+		<div class="flex shrink-0 items-center gap-0.5">
+			{navIsland.prevHref ? (
+				<a
+					href={navIsland.prevHref}
+					title={navIsland.prevTitle ? `Older: ${navIsland.prevTitle}` : "Older post"}
+					aria-label={navIsland.prevTitle ? `Older post: ${navIsland.prevTitle}` : "Older post"}
+					class="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+				>
+					<svg
+						class="h-3.5 w-3.5"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="m15 18-6-6 6-6"></path>
+					</svg>
+				</a>
+			) : (
+				<span
+					aria-hidden="true"
+					class="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground/30"
+				>
+					<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="m15 18-6-6 6-6"></path>
+					</svg>
+				</span>
+			)}
+			{navIsland.nextHref ? (
+				<a
+					href={navIsland.nextHref}
+					title={navIsland.nextTitle ? `Newer: ${navIsland.nextTitle}` : "Newer post"}
+					aria-label={navIsland.nextTitle ? `Newer post: ${navIsland.nextTitle}` : "Newer post"}
+					class="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+				>
+					<svg
+						class="h-3.5 w-3.5"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="m9 18 6-6-6-6"></path>
+					</svg>
+				</a>
+			) : (
+				<span
+					aria-hidden="true"
+					class="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground/30"
+				>
+					<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="m9 18 6-6-6-6"></path>
+					</svg>
+				</span>
+			)}
+		</div>
+	) : (
+		<button
+			type="button"
+			id="island-cmd-trigger"
+			aria-label="Open command palette"
+			title="Search (⌘K / Ctrl+K)"
+			class="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+		>
+			<svg
+				class="h-3.5 w-3.5"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.75"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<circle cx="11" cy="11" r="8"></circle>
+				<path d="m21 21-4.3-4.3"></path>
+			</svg>
+		</button>
+	)}
+</div>
+
 <script is:inline>
 	(() => {
 		const LABEL_MAP = { system: "System", light: "Light", dark: "Dark" };
@@ -395,6 +631,8 @@ function isActive(href: string) {
 			document.getElementById("theme-menu")?.classList.add("hidden");
 			document.getElementById("theme-toggle")?.setAttribute("aria-expanded", "false");
 			document.getElementById("brand-context-menu")?.classList.add("hidden");
+			document.getElementById("island-breadcrumb-menu")?.classList.add("hidden");
+			document.getElementById("island-breadcrumb-trigger")?.setAttribute("aria-expanded", "false");
 
 			const menuBtn = document.getElementById("mobile-menu-button");
 			const mobileNav = document.getElementById("mobile-nav");
@@ -430,6 +668,30 @@ function isActive(href: string) {
 				window.dispatchEvent(new CustomEvent("open-command-palette"));
 			};
 
+			const setCompactNav = (compact) => {
+				const activeHeader = document.getElementById("site-header");
+				const island = document.getElementById("compact-island");
+				document.documentElement.dataset.navState = compact ? "compact" : "full";
+				if (activeHeader) {
+					activeHeader.classList.toggle("-translate-y-full", compact);
+				}
+				if (island) {
+					island.classList.toggle("opacity-100", compact);
+					island.classList.toggle("translate-y-0", compact);
+					island.classList.toggle("pointer-events-auto", compact);
+					island.classList.toggle("opacity-0", !compact);
+					island.classList.toggle("-translate-y-3", !compact);
+					island.classList.toggle("pointer-events-none", !compact);
+				}
+			};
+
+			// Reset to full navbar on page load / transition
+			setCompactNav(false);
+
+			const islandCmdBtn = document.getElementById("island-cmd-trigger");
+			const islandCrumbBtn = document.getElementById("island-breadcrumb-trigger");
+			const islandCrumbMenu = document.getElementById("island-breadcrumb-menu");
+
 			if (cmdBtn && !cmdBtn.dataset.bound) {
 				cmdBtn.dataset.bound = "true";
 				cmdBtn.addEventListener("click", openPalette);
@@ -438,6 +700,24 @@ function isActive(href: string) {
 			if (mobileCmdBtn && !mobileCmdBtn.dataset.bound) {
 				mobileCmdBtn.dataset.bound = "true";
 				mobileCmdBtn.addEventListener("click", openPalette);
+			}
+
+			if (islandCmdBtn && !islandCmdBtn.dataset.bound) {
+				islandCmdBtn.dataset.bound = "true";
+				islandCmdBtn.addEventListener("click", openPalette);
+			}
+
+			if (islandCrumbBtn && islandCrumbMenu && !islandCrumbBtn.dataset.bound) {
+				islandCrumbBtn.dataset.bound = "true";
+				islandCrumbBtn.addEventListener("click", (e) => {
+					e.stopPropagation();
+					const opening = islandCrumbMenu.classList.contains("hidden");
+					closeMenus();
+					if (opening) {
+						islandCrumbMenu.classList.remove("hidden");
+						islandCrumbBtn.setAttribute("aria-expanded", "true");
+					}
+				});
 			}
 
 			if (brandLink && brandMenu && !brandLink.dataset.bound) {
@@ -502,7 +782,7 @@ function isActive(href: string) {
 					mobileNav.classList.toggle("hidden", isOpen);
 					iconOpen?.classList.toggle("hidden", !isOpen);
 					iconClose?.classList.toggle("hidden", isOpen);
-					header?.classList.remove("-translate-y-full");
+					setCompactNav(false);
 				});
 			}
 
@@ -535,11 +815,11 @@ function isActive(href: string) {
 
 					if (activeHeader) {
 						if (y < 64 || mobileOpen || themeOpen || brandOpen || headerFocused) {
-							activeHeader.classList.remove("-translate-y-full");
+							setCompactNav(false);
 						} else if (delta > 6) {
-							activeHeader.classList.add("-translate-y-full");
+							setCompactNav(true);
 						} else if (delta < -6) {
-							activeHeader.classList.remove("-translate-y-full");
+							setCompactNav(false);
 						}
 					}
 					lastY = y;
@@ -564,6 +844,11 @@ function isActive(href: string) {
 				if (brandAnchor && !brandAnchor.contains(event.target)) {
 					document.getElementById("brand-context-menu")?.classList.add("hidden");
 				}
+				const crumbAnchor = document.getElementById("island-breadcrumb-anchor");
+				if (crumbAnchor && !crumbAnchor.contains(event.target)) {
+					document.getElementById("island-breadcrumb-menu")?.classList.add("hidden");
+					document.getElementById("island-breadcrumb-trigger")?.setAttribute("aria-expanded", "false");
+				}
 			});
 			document.addEventListener("keydown", (event) => {
 				if (event.key === "Escape") closeMenus();
@@ -571,6 +856,7 @@ function isActive(href: string) {
 			document.addEventListener("focusin", (event) => {
 				const activeHeader = document.getElementById("site-header");
 				if (activeHeader?.contains(event.target)) {
+					document.documentElement.dataset.navState = "full";
 					activeHeader.classList.remove("-translate-y-full");
 				}
 			});

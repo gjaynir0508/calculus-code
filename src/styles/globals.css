@@ -130,6 +130,16 @@
   }
 }
 
+/* Align blog reading progress bar directly below full nav, or at top=0 when compact island is shown */
+#reading-progress {
+  top: 4rem;
+  transition: top 0.3s ease-out, width 75ms linear;
+}
+
+html[data-nav-state="compact"] #reading-progress {
+  top: 0;
+}
+
 /* Shiki dual-theme support for Astro code blocks */
 html.dark .astro-code {
   color: var(--shiki-dark) !important;
@@ -411,12 +421,40 @@ html.dark .code-block-wrapper {
   border-left-width: 2px;
 }
 
-/* KaTeX overflow safety on mobile */
+/* KaTeX overflow safety on mobile (scrollable within viewport width by default) */
 .katex-display {
+  max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
   padding: 0.5rem 0;
   margin: 1.5rem 0 !important;
+}
+
+.editorial-prose .katex {
+  max-width: 100%;
+}
+
+/* Inline math safety: allow horizontal scroll if a single inline equation exceeds screen width */
+.editorial-prose p > .katex,
+.editorial-prose li > .katex {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+}
+
+/* Unclip math override so readers can zoom out and view entire wide equations at once */
+html[data-math-unclip="true"] #article-content,
+html[data-math-unclip="true"] #article-content .katex-display,
+html[data-math-unclip="true"] #article-content .katex {
+  max-width: none !important;
+  overflow-x: visible !important;
+}
+
+html[data-math-unclip="true"] #article-content .katex-display > .katex {
+  display: inline-block;
 }
 
 /* Subtle link underline animation */

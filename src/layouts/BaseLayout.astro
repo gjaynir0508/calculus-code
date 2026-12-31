@@ -7,12 +7,23 @@ import Footer from "@/components/Footer.astro";
 import { CommandPalette, type CommandItemData } from "@/components/CommandPalette";
 import { profile } from "@/data/profile";
 
+interface NavIslandProps {
+	backHref?: string;
+	backLabel?: string;
+	title?: string;
+	prevHref?: string;
+	prevTitle?: string;
+	nextHref?: string;
+	nextTitle?: string;
+}
+
 interface Props {
 	title?: string;
 	description?: string;
 	ogImage?: string;
 	type?: "website" | "article";
 	publishedTime?: string;
+	navIsland?: NavIslandProps;
 }
 
 const {
@@ -21,6 +32,7 @@ const {
 	ogImage = "/images/cover-calculus.jpg",
 	type = "website",
 	publishedTime,
+	navIsland,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://calculuscode.dev");
@@ -190,7 +202,7 @@ const commandItems: CommandItemData[] = [
 		>
 			Skip to content
 		</a>
-		<Header />
+		<Header navIsland={navIsland} pageTitle={title} />
 		<main id="main-content" class="flex-1">
 			<slot />
 		</main>

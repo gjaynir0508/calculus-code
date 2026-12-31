@@ -25,21 +25,23 @@ const recentPosts = allPosts.slice(0, 3);
 	<!-- Hero -->
 	<section class="mx-auto max-w-5xl px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-20">
 		<div class="fade-in max-w-3xl space-y-6">
-			<div class="flex items-center gap-3.5">
-				<Avatar className="size-11 shrink-0">
-					<AvatarImage src="/images/avatar.png" alt={`${profile.name} avatar`} width="44" height="44" />
+			<div class="flex items-center gap-4">
+				<Avatar className="size-14 shrink-0 sm:size-16">
+					<AvatarImage src="/images/avatar.png" alt={`${profile.name} avatar`} width="64" height="64" />
 				</Avatar>
-				<p class="min-w-0 font-mono text-[11px] leading-relaxed tracking-wider text-muted-foreground uppercase sm:text-xs">
-					<span class="block whitespace-nowrap text-xs font-medium text-foreground sm:text-sm">
+				<div class="min-w-0 space-y-0.5">
+					<h1 class="whitespace-nowrap font-serif text-2xl leading-tight font-medium tracking-tight text-foreground sm:text-4xl">
 						{profile.name}
-					</span>
-					<span class="block">SWE-I @ JPMC</span>
-				</p>
+					</h1>
+					<p class="font-mono text-xs tracking-wider text-muted-foreground uppercase sm:text-sm">
+						SWE-I @ JPMC
+					</p>
+				</div>
 			</div>
 
-			<h1 class="font-serif text-4xl leading-[1.12] font-normal tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem]">
+			<p class="max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
 				{profile.heroStatement}
-			</h1>
+			</p>
 
 			<div class="flex flex-wrap items-center gap-2" aria-label="Highlights">
 				{
