@@ -1,0 +1,77 @@
+---
+import {
+	siApachekafka,
+	siAstro,
+	siC,
+	siCplusplus,
+	siExpress,
+	siFigma,
+	siJavascript,
+	siMongodb,
+	siNextdotjs,
+	siNodedotjs,
+	siOpenjdk,
+	siPostgresql,
+	siPython,
+	siReact,
+	siTensorflow,
+	siTypescript,
+} from "simple-icons";
+import { Cloud, Code2, Cpu, Database, Layers, Palette, Regex } from "lucide-react";
+
+interface Props {
+	name: string;
+	class?: string;
+}
+
+const { name, class: className = "h-3.5 w-3.5 shrink-0" } = Astro.props;
+
+const simpleIconMap: Record<string, { path: string; title: string }> = {
+	Python: siPython,
+	TypeScript: siTypescript,
+	JavaScript: siJavascript,
+	Java: siOpenjdk,
+	C: siC,
+	"C++": siCplusplus,
+	React: siReact,
+	"React Native": siReact,
+	"Next.js": siNextdotjs,
+	Astro: siAstro,
+	"Node.js": siNodedotjs,
+	"Express.js": siExpress,
+	MongoDB: siMongodb,
+	PostgreSQL: siPostgresql,
+	Kafka: siApachekafka,
+	TensorFlow: siTensorflow,
+	Figma: siFigma,
+};
+
+const icon = simpleIconMap[name];
+---
+
+{
+	icon ? (
+		<svg
+			viewBox="0 0 24 24"
+			fill="currentColor"
+			class={className}
+			aria-hidden="true"
+		>
+			<path d={icon.path} />
+		</svg>
+	) : name === "SQL" || name === "NoSQL" ? (
+		<Database className={className} aria-hidden="true" />
+	) : name === "RegEx" ? (
+		<Regex className={className} aria-hidden="true" />
+	) : name === "Full-Stack Development" ? (
+		<Layers className={className} aria-hidden="true" />
+	) : name === "Machine Learning" ? (
+		<Cpu className={className} aria-hidden="true" />
+	) : name === "UI/UX Design" ? (
+		<Palette className={className} aria-hidden="true" />
+	) : name === "Cloud Computing" ? (
+		<Cloud className={className} aria-hidden="true" />
+	) : (
+		<Code2 className={className} aria-hidden="true" />
+	)
+}

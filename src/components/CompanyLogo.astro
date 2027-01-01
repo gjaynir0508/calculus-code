@@ -1,0 +1,58 @@
+---
+import { siChase } from "simple-icons";
+import { Building2, Code2, GraduationCap } from "lucide-react";
+
+interface Props {
+	name: string;
+	class?: string;
+}
+
+const { name, class: className = "size-8" } = Astro.props;
+const normalized = name.toLowerCase();
+---
+
+{
+	normalized.includes("jpmorgan") ? (
+		<div
+			class:list={[
+				"flex shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-foreground shadow-xs",
+				className,
+			]}
+			aria-hidden="true"
+		>
+			<svg viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4 text-[#117ACA] dark:text-[#4da3ff]">
+				<path d={siChase.path} />
+			</svg>
+		</div>
+	) : normalized.includes("coderone") ? (
+		<div
+			class:list={[
+				"flex shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-brand shadow-xs",
+				className,
+			]}
+			aria-hidden="true"
+		>
+			<Code2 className="h-4 w-4" />
+		</div>
+	) : normalized.includes("chaitanya") || normalized.includes("cbit") ? (
+		<div
+			class:list={[
+				"flex shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-brand shadow-xs",
+				className,
+			]}
+			aria-hidden="true"
+		>
+			<GraduationCap className="h-4 w-4" />
+		</div>
+	) : (
+		<div
+			class:list={[
+				"flex shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-muted-foreground shadow-xs",
+				className,
+			]}
+			aria-hidden="true"
+		>
+			<Building2 className="h-4 w-4" />
+		</div>
+	)
+}

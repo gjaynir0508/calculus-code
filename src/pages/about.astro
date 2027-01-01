@@ -1,17 +1,17 @@
 ---
-import { ArrowUpRight, Briefcase } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import CompanyLogo from "@/components/CompanyLogo.astro";
 import LogoMark from "@/components/LogoMark.astro";
 import SectionHeading from "@/components/SectionHeading.astro";
+import TechIcon from "@/components/TechIcon.astro";
 import { LocalClock } from "@/components/LocalClock";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
-import { Badge, badgeVariants } from "@/components/ui/badge";
+import { badgeVariants } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { profile } from "@/data/profile";
-
-const totalRoles = profile.experienceGroups.reduce((sum, g) => sum + g.roles.length, 0);
 ---
 
 <BaseLayout
@@ -27,11 +27,11 @@ const totalRoles = profile.experienceGroups.reduce((sum, g) => sum + g.roles.len
 					<AvatarImage src="/images/avatar.png" alt={`${profile.name} avatar`} width="64" height="64" />
 				</Avatar>
 				<div class="space-y-1">
-					<h1 class="font-serif text-4xl leading-[1.14] font-normal tracking-tight text-foreground sm:text-5xl">
+					<h1 class="font-serif text-3xl leading-[1.16] font-medium tracking-tight text-foreground sm:text-4xl">
 						{profile.name}
 					</h1>
 					<p class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
-						<span>{profile.roleHeadline}</span>
+						<span>@gjaynir0508</span>
 						<span>&middot;</span>
 						<span>{profile.location}</span>
 						<span>&middot;</span>
@@ -40,11 +40,11 @@ const totalRoles = profile.experienceGroups.reduce((sum, g) => sum + g.roles.len
 				</div>
 			</div>
 
-			<div class="max-w-2xl space-y-4 text-base leading-relaxed text-muted-foreground">
+			<div class="space-y-4 text-base leading-relaxed text-muted-foreground">
 				{profile.aboutParagraphs.map((paragraph) => <p>{paragraph}</p>)}
 			</div>
 
-			<Card className="flex max-w-2xl flex-row items-start gap-3.5 bg-surface/60 px-5 py-4 text-sm">
+			<Card className="flex flex-row items-start gap-3.5 bg-surface/60 px-5 py-4 text-sm">
 				<LogoMark class="mt-0.5 h-6 w-6 shrink-0 text-brand" />
 				<div class="space-y-1">
 					<p class="font-serif text-base text-foreground">Why the &forall; pencil mark?</p>
@@ -104,64 +104,56 @@ const totalRoles = profile.experienceGroups.reduce((sum, g) => sum + g.roles.len
 		<!-- Grouped Experience Timeline -->
 		<section class="border-t border-border py-14">
 			<div class="mb-8">
-				<SectionHeading id="experience" title="Experience" count={totalRoles} />
+				<SectionHeading id="experience" title="Experience" />
 			</div>
 
-			<div class="space-y-6">
+			<div class="divide-y divide-border">
 				{
 					profile.experienceGroups.map((group) => (
-						<Card className="p-6 sm:p-7">
-							<div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+						<div class="py-8 first:pt-0 last:pb-0">
+							<div class="mb-5 flex flex-wrap items-center justify-between gap-2">
 								<div class="flex items-center gap-3">
-									<div class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-brand shadow-xs">
-										<Briefcase className="h-4 w-4" />
-									</div>
+									<CompanyLogo name={group.company} class="size-8" />
 									<div>
-										<h3 class="flex items-center gap-2 font-serif text-xl font-medium tracking-tight text-foreground">
+										<h3 class="font-serif text-lg font-medium tracking-tight text-foreground">
 											{group.company}
-											{group.current && (
-												<span
-													class="inline-block size-2 rounded-full bg-brand"
-													title="Current employer"
-													aria-label="Current employer"
-												/>
-											)}
 										</h3>
-										<p class="font-mono text-xs text-muted-foreground">{group.location}</p>
 									</div>
 								</div>
-								<Badge variant={group.current ? "brand" : "secondary"}>
-									{`${group.roles.length} ${group.roles.length === 1 ? "role" : "roles"}`}
-								</Badge>
+								<span class="font-mono text-xs text-muted-foreground">{group.location}</span>
 							</div>
 
-							<div class="relative space-y-8 pl-6">
+							<div class="relative space-y-7 pl-10">
 								{group.roles.length > 1 && (
 									<div
 										aria-hidden="true"
-										class="absolute top-2 bottom-2 left-[7px] w-px bg-border-strong"
+										class="absolute top-2.5 bottom-2.5 left-[15px] w-px bg-border-strong"
 									/>
 								)}
 								{group.roles.map((exp) => (
-									<div class="relative space-y-2.5">
+									<div class="relative space-y-2">
 										<span
 											aria-hidden="true"
 											class:list={[
-												"absolute top-2 -left-6 size-3.5 rounded-full border-2 border-card",
-												exp.current ? "bg-brand" : "bg-border-strong",
+												"absolute top-2 left-[-29px] size-2.5 rounded-full ring-4 ring-background",
+												exp.current ? "bg-emerald-500" : "bg-border-strong",
 											]}
 										/>
-										<div class="flex flex-wrap items-baseline justify-between gap-2">
-											<h4 class="font-serif text-xl font-normal tracking-tight text-foreground">
-												{exp.role}
+										<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+											<h4 class="flex items-center gap-3 font-serif text-lg font-medium tracking-tight text-foreground">
+												<span>{exp.role}</span>
+												{exp.current && (
+													<span
+														class="inline-block size-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15"
+														title="Current role"
+														aria-label="Current role"
+													/>
+												)}
 											</h4>
-											<div class="flex flex-wrap items-center gap-2">
-												<span class="font-mono text-xs text-muted-foreground">
-													{exp.period}
-												</span>
-												<Badge variant={exp.current ? "brand" : "outline"} className="text-[11px]">
-													{exp.duration}
-												</Badge>
+											<div class="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+												<span>{exp.period}</span>
+												<span>&middot;</span>
+												<span>{exp.duration}</span>
 											</div>
 										</div>
 										<p class="text-sm leading-relaxed text-muted-foreground">{exp.summary}</p>
@@ -176,7 +168,7 @@ const totalRoles = profile.experienceGroups.reduce((sum, g) => sum + g.roles.len
 									</div>
 								))}
 							</div>
-						</Card>
+						</div>
 					))
 				}
 			</div>
@@ -197,8 +189,9 @@ const totalRoles = profile.experienceGroups.reduce((sum, g) => sum + g.roles.len
 							</h3>
 							<ul class="flex flex-wrap gap-1.5">
 								{group.items.map((skill) => (
-									<li class={cn(badgeVariants({ variant: "secondary" }))}>
-										{skill}
+									<li class={cn(badgeVariants({ variant: "secondary" }), "gap-1.5 py-1")}>
+										<TechIcon name={skill} class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+										<span>{skill}</span>
 									</li>
 								))}
 							</ul>
@@ -214,24 +207,28 @@ const totalRoles = profile.experienceGroups.reduce((sum, g) => sum + g.roles.len
 				<SectionHeading id="education" title="Education" />
 			</div>
 
-			<div class="space-y-4">
+			<div class="divide-y divide-border">
 				{
 					profile.education.map((edu) => (
-						<Card className="grid gap-3 p-6 sm:grid-cols-[180px_1fr] sm:gap-6">
-							<div class="font-mono text-xs text-muted-foreground">
+						<div class="flex flex-col justify-between gap-4 py-6 first:pt-0 last:pb-0 sm:flex-row sm:items-start">
+							<div class="flex items-start gap-3.5">
+								<CompanyLogo name={edu.institution} class="mt-0.5 size-9" />
+								<div class="space-y-1">
+									<h3 class="font-serif text-xl font-medium tracking-tight text-foreground">
+										{edu.institution}
+									</h3>
+									<p class="text-sm text-muted-foreground">
+										{edu.degree}
+										<span class="mx-2 text-border-strong">&middot;</span>
+										<span class="font-mono text-xs font-medium text-foreground">{edu.score}</span>
+									</p>
+								</div>
+							</div>
+							<div class="shrink-0 font-mono text-xs text-muted-foreground sm:text-right">
 								<p>{edu.period}</p>
 								<p class="mt-0.5">{edu.location}</p>
 							</div>
-							<div class="space-y-1.5">
-								<h3 class="font-serif text-2xl font-normal tracking-tight text-foreground">
-									{edu.institution}
-								</h3>
-								<p class="text-sm text-muted-foreground">{edu.degree}</p>
-								<div class="pt-1">
-									<Badge variant="brand">{edu.score}</Badge>
-								</div>
-							</div>
-						</Card>
+						</div>
 					))
 				}
 			</div>
@@ -273,11 +270,9 @@ const totalRoles = profile.experienceGroups.reduce((sum, g) => sum + g.roles.len
 				<ul class="space-y-3">
 					{
 						profile.community.map((item) => (
-							<li class="border-b border-border/70 pb-3 last:border-b-0 last:pb-0">
-								<p class="font-medium text-sm text-foreground">{item.organization}</p>
-								<Badge variant="outline" className="mt-1.5 text-[11px]">
-									{item.role}
-								</Badge>
+							<li class="border-b border-border/70 pb-3 text-sm last:border-b-0 last:pb-0">
+								<span class="font-medium text-foreground">{item.organization}</span>
+								<span class="ml-1.5 font-mono text-xs text-muted-foreground">({item.role})</span>
 							</li>
 						))
 					}

@@ -51,7 +51,7 @@ export const profile = {
 		"Building dependable software and writing about the math beneath code.",
 	heroBadges: ["CBIT '26 (AI & DS)", "GATE DA 2026 AIR 72"],
 	aboutParagraphs: [
-		"I'm a Software Engineer I at JPMorgan Chase & Co. working primarily on full-stack applications for internal tools — turning requirements into clear interfaces, reliable APIs, and maintainable systems.",
+		"I'm a Software Engineer I at JPMorgan Chase & Co. working primarily on full-stack applications for internal tools.",
 		"I graduated in April 2026 with a B.E. in Artificial Intelligence & Data Science from Chaitanya Bharathi Institute of Technology (CBIT), Hyderabad. I named this site Calculus Code because I enjoy the intersection of formal mathematical thinking and practical software engineering.",
 		"Outside of day-to-day engineering, I contribute to open source, solve algorithmic problems on LeetCode, Codeforces, and CodeChef, and write technical notes on full-stack systems and machine learning.",
 	],
@@ -85,7 +85,7 @@ export const profile = {
 					period: "Feb 2026 – Jul 2026",
 					duration: "6 mos",
 					summary:
-						"Six-month internship (Feb 2 – Jul 31, 2026) building full-stack applications for internal tools on the same team.",
+						"Six-month internship (Feb 2 – Jul 31, 2026) building full-stack applications for internal tools.",
 					highlights: [
 						"Developed end-to-end features across web interfaces and backend services for internal tooling.",
 						"Collaborated with full-time engineers to ship reliable, maintainable production workflows.",
@@ -94,7 +94,7 @@ export const profile = {
 				{
 					role: "Software Engineer Program (SEP) Summer Intern",
 					period: "Jun 2025 – Aug 2025",
-					duration: "3 mos",
+					duration: "2 mos",
 					summary:
 						"Contributed to the design and development of an AI/ML project in Python for the Deposits team within a cross-functional Agile Scrum team.",
 					highlights: [
