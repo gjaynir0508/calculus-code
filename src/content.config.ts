@@ -19,6 +19,8 @@ const blog = defineCollection({
 		externalUrl: z.string().url().optional(),
 		source: z.string().optional(),
 		hideDate: z.boolean().default(false),
+		kind: z.enum(["article", "journey"]).default("article"),
+		journeyStatus: z.enum(["ongoing", "completed"]).default("ongoing"),
 	}),
 });
 

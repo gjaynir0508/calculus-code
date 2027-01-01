@@ -1,0 +1,36 @@
+---
+interface Props {
+	defaultOrder?: "desc" | "asc";
+}
+
+const { defaultOrder = "desc" } = Astro.props;
+---
+
+<div class="not-prose my-8" data-journey-root data-default-order={defaultOrder}>
+	<div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface/60 px-4 py-2.5">
+		<div class="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+			<span class="inline-block size-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+			<span data-journey-summary>Timeline</span>
+		</div>
+
+		<button
+			type="button"
+			data-journey-order-toggle
+			aria-pressed={defaultOrder === "asc" ? "true" : "false"}
+			class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground shadow-xs transition-colors hover:border-border-strong hover:text-brand"
+		>
+			<span data-journey-order-label>
+				{defaultOrder === "desc" ? "Newest first" : "Oldest first"}
+			</span>
+			<span aria-hidden="true" class="text-muted-foreground">&#8597;</span>
+		</button>
+	</div>
+
+	<div class="relative pl-6 sm:pl-8" data-journey-timeline>
+		<div
+			aria-hidden="true"
+			class="absolute top-2 bottom-2 left-[7px] w-px bg-border-strong sm:left-[9px]"
+		></div>
+		<slot />
+	</div>
+</div>

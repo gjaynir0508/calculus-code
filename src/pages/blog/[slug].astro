@@ -6,7 +6,11 @@ import { getReadingTime } from "@/lib/format";
 export async function getStaticPaths() {
 	const posts = (await getCollection("blog"))
 		.filter((p) => !p.data.draft && !p.data.externalUrl)
-		.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+		.sort(
+			(a, b) =>
+				(b.data.updatedDate ?? b.data.pubDate).getTime() -
+				(a.data.updatedDate ?? a.data.pubDate).getTime(),
+		);
 
 	return posts.map((post, index) => ({
 		params: { slug: post.id },
@@ -36,6 +40,8 @@ const readingTime = getReadingTime(post.body);
 	coverImage={post.data.coverImage}
 	coverAlt={post.data.coverAlt}
 	sample={post.data.sample}
+	kind={post.data.kind}
+	journeyStatus={post.data.journeyStatus}
 	headings={headings}
 	prevPost={prevPost}
 	nextPost={nextPost}

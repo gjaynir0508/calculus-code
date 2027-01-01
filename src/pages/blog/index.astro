@@ -11,13 +11,18 @@ import { formatDate, getReadingTime } from "@/lib/format";
 
 const posts: BlogListItem[] = (await getCollection("blog"))
 	.filter((p) => !p.data.draft)
-	.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+	.sort(
+		(a, b) =>
+			(b.data.updatedDate ?? b.data.pubDate).getTime() -
+			(a.data.updatedDate ?? a.data.pubDate).getTime(),
+	)
 	.map((post) => ({
 		slug: post.id,
 		title: post.data.title,
 		description: post.data.description,
 		pubDateFormatted: formatDate(post.data.pubDate),
 		pubDateIso: post.data.pubDate.toISOString(),
+		updatedDateFormatted: post.data.updatedDate ? formatDate(post.data.updatedDate) : undefined,
 		hideDate: post.data.hideDate,
 		readingTime: getReadingTime(post.body),
 		tags: post.data.tags,
@@ -26,7 +31,12 @@ const posts: BlogListItem[] = (await getCollection("blog"))
 		sample: post.data.sample,
 		externalUrl: post.data.externalUrl,
 		source: post.data.source,
+		kind: post.data.kind,
+		journeyStatus: post.data.journeyStatus,
 	}));
+
+const ongoingJourneys = posts.filter((p) => p.kind === "journey" && p.journeyStatus !== "completed");
+const completedJourneys = posts.filter((p) => p.kind === "journey" && p.journeyStatus === "completed");
 ---
 
 <BaseLayout
@@ -34,7 +44,7 @@ const posts: BlogListItem[] = (await getCollection("blog"))
 	description="Essays and engineering notes on full-stack development, mathematics, machine learning, and open source."
 >
 	<section class="mx-auto max-w-5xl px-5 pt-14 pb-12 sm:px-8 sm:pt-20">
-		<div class="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+		<div class="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 			<div class="max-w-2xl space-y-4">
 				<p class="font-mono text-xs tracking-wider text-brand uppercase">Notebook</p>
 				<h1 class="font-serif text-4xl font-normal tracking-tight text-foreground sm:text-5xl">
@@ -60,6 +70,66 @@ const posts: BlogListItem[] = (await getCollection("blog"))
 				RSS Feed
 			</a>
 		</div>
+
+		{(ongoingJourneys.length > 0 || completedJourneys.length > 0) && (
+			<div class="mb-10 space-y-5">
+				{ongoingJourneys.length > 0 && (
+					<div>
+						<h2 class="mb-2.5 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+							Journeys &middot; Living Timelines ({ongoingJourneys.length})
+						</h2>
+						<ul class="space-y-1.5">
+							{ongoingJourneys.map((journey) => (
+								<li>
+									<a
+										href={`/blog/${journey.slug}`}
+										class="group flex items-baseline justify-between gap-4 py-0.5 transition-colors"
+									>
+										<span class="flex min-w-0 items-center gap-2">
+											<span class="inline-block size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+											<span class="truncate font-serif text-sm text-foreground transition-colors group-hover:text-brand group-hover:underline group-hover:underline-offset-4 sm:text-base">
+												{journey.title}
+											</span>
+										</span>
+										<span class="shrink-0 font-mono text-[11px] text-muted-foreground">
+											Updated {journey.updatedDateFormatted ?? journey.pubDateFormatted}
+										</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				)}
+
+				{completedJourneys.length > 0 && (
+					<div>
+						<h2 class="mb-2.5 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+							Completed Journeys ({completedJourneys.length})
+						</h2>
+						<ul class="space-y-1.5">
+							{completedJourneys.map((journey) => (
+								<li>
+									<a
+										href={`/blog/${journey.slug}`}
+										class="group flex items-baseline justify-between gap-4 py-0.5 transition-colors"
+									>
+										<span class="flex min-w-0 items-center gap-2">
+											<span class="inline-block size-1.5 shrink-0 rounded-full bg-border-strong" aria-hidden="true" />
+											<span class="truncate font-serif text-sm text-muted-foreground transition-colors group-hover:text-foreground group-hover:underline group-hover:underline-offset-4 sm:text-base">
+												{journey.title}
+											</span>
+										</span>
+										<span class="shrink-0 font-mono text-[11px] text-muted-foreground">
+											Completed {journey.updatedDateFormatted ?? journey.pubDateFormatted}
+										</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				)}
+			</div>
+		)}
 
 		{
 			posts.length === 0 ? (

@@ -1,0 +1,57 @@
+---
+interface Props {
+	date: string;
+	sortDate?: string;
+	title: string;
+	milestone?: boolean;
+	id?: string;
+}
+
+const { date, sortDate, title, milestone = false, id } = Astro.props;
+
+const slug =
+	id ??
+	title
+		.toLowerCase()
+		.trim()
+		.replace(/[^a-z0-9\s-]/g, "")
+		.replace(/\s+/g, "-");
+---
+
+<section
+	id={slug}
+	data-journey-event
+	data-date={date}
+	data-sort-date={sortDate ?? date}
+	data-title={title}
+	data-milestone={milestone ? "true" : "false"}
+	class="relative scroll-mt-24 pb-10 last:pb-0"
+>
+	<span
+		aria-hidden="true"
+		class:list={[
+			"absolute top-1.5 -left-6 size-3.5 rounded-full ring-4 ring-background sm:-left-8 sm:ml-[2px]",
+			milestone ? "bg-emerald-500 ring-emerald-500/15" : "border-2 border-border-strong bg-background",
+		]}
+	></span>
+
+	<div class="mb-2 flex flex-wrap items-center gap-2">
+		<time class="font-mono text-xs text-muted-foreground">{date}</time>
+		{milestone && (
+			<span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
+				<span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+				Milestone
+			</span>
+		)}
+	</div>
+
+	<h2 class="mb-3 font-serif text-xl font-medium tracking-tight text-foreground sm:text-2xl">
+		<a href={`#${slug}`} class="transition-colors hover:text-brand">
+			{title}
+		</a>
+	</h2>
+
+	<div class="prose editorial-prose max-w-none dark:prose-invert">
+		<slot />
+	</div>
+</section>

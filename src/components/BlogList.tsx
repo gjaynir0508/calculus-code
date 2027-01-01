@@ -10,6 +10,7 @@ export interface BlogListItem {
 	description: string;
 	pubDateFormatted: string;
 	pubDateIso: string;
+	updatedDateFormatted?: string;
 	hideDate?: boolean;
 	readingTime: string;
 	tags: string[];
@@ -18,6 +19,8 @@ export interface BlogListItem {
 	sample?: boolean;
 	externalUrl?: string;
 	source?: string;
+	kind?: "article" | "journey";
+	journeyStatus?: "ongoing" | "completed";
 }
 
 interface Props {
@@ -28,13 +31,16 @@ interface Props {
 export function BlogList({ posts, initialTag = "All" }: Props) {
 	const [query, setQuery] = useState("");
 	const [selectedTag, setSelectedTag] = useState<string>(initialTag);
+	const [onlyJourneys, setOnlyJourneys] = useState(false);
 	const hydratedRef = useRef(false);
 
 	useEffect(() => {
 		const params = new URLSearchParams(window.location.search);
 		const urlQuery = params.get("q");
 		const urlTag = params.get("tag");
+		const urlKind = params.get("kind");
 		if (urlQuery) setQuery(urlQuery);
+		if (urlKind === "journey") setOnlyJourneys(true);
 		if (urlTag && initialTag === "All") {
 			const matched = posts.some((p) => p.tags.includes(urlTag));
 			if (matched) setSelectedTag(urlTag);
@@ -51,6 +57,11 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 		} else {
 			url.searchParams.delete("q");
 		}
+		if (onlyJourneys) {
+			url.searchParams.set("kind", "journey");
+		} else {
+			url.searchParams.delete("kind");
+		}
 		if (selectedTag !== "All" && selectedTag !== initialTag) {
 			url.searchParams.set("tag", selectedTag);
 		} else {
@@ -61,7 +72,12 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 		if (next !== current) {
 			window.history.replaceState(null, "", next);
 		}
-	}, [query, selectedTag, initialTag]);
+	}, [query, selectedTag, onlyJourneys, initialTag]);
+
+	const journeyCount = useMemo(
+		() => posts.filter((p) => p.kind === "journey").length,
+		[posts],
+	);
 
 	const allTags = useMemo(() => {
 		const counts = new Map<string, number>();
@@ -76,6 +92,7 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 	const filtered = useMemo(() => {
 		const q = query.trim().toLowerCase();
 		return posts.filter((post) => {
+			if (onlyJourneys && post.kind !== "journey") return false;
 			const matchesTag = selectedTag === "All" || post.tags.includes(selectedTag);
 			if (!matchesTag) return false;
 			if (!q) return true;
@@ -86,9 +103,9 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 				(post.source?.toLowerCase().includes(q) ?? false)
 			);
 		});
-	}, [posts, query, selectedTag]);
+	}, [posts, query, selectedTag, onlyJourneys]);
 
-	const hasFilters = query.trim().length > 0 || selectedTag !== "All";
+	const hasFilters = query.trim().length > 0 || selectedTag !== "All" || onlyJourneys;
 
 	return (
 		<div>
@@ -125,13 +142,28 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 				<div className="flex flex-wrap items-center gap-2">
 					<Button
 						type="button"
-						variant={selectedTag === "All" ? "default" : "secondary"}
+						variant={selectedTag === "All" && !onlyJourneys ? "default" : "secondary"}
 						size="sm"
-						onClick={() => setSelectedTag("All")}
+						onClick={() => {
+							setSelectedTag("All");
+							setOnlyJourneys(false);
+						}}
 						className="h-7 px-2.5 font-mono text-xs"
 					>
 						All ({posts.length})
 					</Button>
+					{journeyCount > 0 && (
+						<Button
+							type="button"
+							variant={onlyJourneys ? "brand" : "secondary"}
+							size="sm"
+							onClick={() => setOnlyJourneys((prev) => !prev)}
+							className="h-7 gap-1.5 px-2.5 font-mono text-xs"
+						>
+							<span className="inline-block size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+							Journeys <span className="opacity-65">({journeyCount})</span>
+						</Button>
+					)}
 					{allTags.map(([tag, count]) => {
 						const active = selectedTag === tag;
 						return (
@@ -156,6 +188,7 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 							onClick={() => {
 								setQuery("");
 								setSelectedTag("All");
+								setOnlyJourneys(false);
 							}}
 							className="h-7 px-2 font-mono text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
 						>
@@ -170,7 +203,7 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 				<Card className="bg-surface/50 px-6 py-12 text-center">
 					<p className="font-serif text-xl text-foreground">No matching posts found.</p>
 					<p className="mt-2 text-sm text-muted-foreground">
-						Try a different keyword or clear the active tag filter.
+						Try a different keyword or clear the active filter.
 					</p>
 				</Card>
 			) : (
@@ -194,13 +227,28 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 							>
 								<div className="space-y-2.5">
 									<div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+										{post.kind === "journey" && (
+											<span
+												className={
+													post.journeyStatus === "completed"
+														? "inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase"
+														: "inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400"
+												}
+											>
+												Journey
+											</span>
+										)}
 										{post.source && (
 											<span className="font-medium text-brand">{post.source}</span>
 										)}
 										{!post.hideDate && (
 											<>
-												{post.source && <span>&middot;</span>}
-												<time dateTime={post.pubDateIso}>{post.pubDateFormatted}</time>
+												{(post.source || post.kind === "journey") && <span>&middot;</span>}
+												<time dateTime={post.pubDateIso}>
+													{post.updatedDateFormatted
+														? `Updated ${post.updatedDateFormatted}`
+														: post.pubDateFormatted}
+												</time>
 											</>
 										)}
 										{!isExternal && (
