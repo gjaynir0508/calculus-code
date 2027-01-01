@@ -63,7 +63,7 @@ export function ProjectGrid({ projects }: { projects: ProjectCardData[] }) {
 				{filtered.map((project) => (
 					<Card
 						key={project.slug}
-						className="group transition-all hover:border-border-strong hover:shadow-sm"
+						className="transition-colors hover:bg-surface/40"
 					>
 						<div className="grid gap-4 p-6 sm:grid-cols-[128px_1fr_auto] sm:items-start sm:gap-6">
 							<div className="flex items-center gap-2 sm:flex-col sm:items-start sm:gap-1.5">
@@ -72,8 +72,11 @@ export function ProjectGrid({ projects }: { projects: ProjectCardData[] }) {
 							</div>
 
 							<div className="space-y-2.5">
-								<h2 className="font-serif text-2xl font-medium tracking-tight text-foreground transition-colors group-hover:text-brand">
-									<a href={`/projects/${project.slug}`} className="focus:outline-none">
+								<h2 className="font-serif text-2xl font-medium tracking-tight text-foreground">
+									<a
+										href={`/projects/${project.slug}`}
+										className="transition-colors hover:text-brand hover:underline hover:underline-offset-4 focus:outline-none focus-visible:text-brand"
+									>
 										{project.title}
 									</a>
 								</h2>
@@ -92,10 +95,10 @@ export function ProjectGrid({ projects }: { projects: ProjectCardData[] }) {
 							<div className="flex items-center gap-2 pt-1 sm:flex-col sm:items-end">
 								<a
 									href={`/projects/${project.slug}`}
-									className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-mono text-xs text-foreground transition-colors hover:bg-accent hover:text-brand"
+									className="group/link inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-mono text-xs text-foreground transition-colors hover:bg-accent hover:text-brand"
 								>
 									Read notes
-									<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+									<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
 								</a>
 								{project.repoUrl &&
 									(() => {

@@ -101,15 +101,20 @@ const recentPosts = allPosts.slice(0, 3);
 			<div class="grid gap-4">
 				{
 					featuredProjects.map((project) => (
-						<Card className="group transition-all hover:border-border-strong hover:shadow-sm">
+						<Card className="transition-colors hover:bg-surface/40">
 							<div class="grid gap-3 p-6 sm:grid-cols-[128px_1fr_auto] sm:items-start sm:gap-6">
 								<div class="flex items-center gap-2 sm:flex-col sm:items-start sm:gap-1.5">
 									<span class="font-mono text-xs text-muted-foreground">{project.data.year}</span>
 									<span class={badgeVariants({ variant: "brand" })}>{project.data.category}</span>
 								</div>
 								<div class="space-y-1.5">
-									<h3 class="font-serif text-2xl font-normal tracking-tight text-foreground transition-colors group-hover:text-brand">
-										<a href={`/projects/${project.id}`}>{project.data.title}</a>
+									<h3 class="font-serif text-2xl font-normal tracking-tight text-foreground">
+										<a
+											href={`/projects/${project.id}`}
+											class="transition-colors hover:text-brand hover:underline hover:underline-offset-4"
+										>
+											{project.data.title}
+										</a>
 									</h3>
 									<p class="max-w-2xl text-sm leading-relaxed text-muted-foreground">
 										{project.data.summary}
@@ -118,10 +123,10 @@ const recentPosts = allPosts.slice(0, 3);
 								<a
 									href={`/projects/${project.id}`}
 									aria-label={`Read about ${project.data.title}`}
-									class={cn(buttonVariants({ variant: "ghost", size: "sm" }), "w-fit font-mono text-xs")}
+									class={cn(buttonVariants({ variant: "ghost", size: "sm" }), "group/link w-fit font-mono text-xs hover:text-brand")}
 								>
 									Details
-									<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+									<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
 								</a>
 							</div>
 						</Card>
@@ -166,7 +171,7 @@ const recentPosts = allPosts.slice(0, 3);
 								: {};
 
 							return (
-								<Card className="group h-full justify-between transition-all hover:border-border-strong hover:shadow-sm">
+								<Card className="h-full justify-between transition-colors hover:bg-surface/40">
 									<CardHeader className="gap-3">
 										<div class="flex flex-wrap items-center gap-2">
 											{post.data.source && (
@@ -186,8 +191,12 @@ const recentPosts = allPosts.slice(0, 3);
 												</span>
 											)}
 										</div>
-										<CardTitle className="transition-colors group-hover:text-brand">
-											<a href={href} {...targetProps}>
+										<CardTitle>
+											<a
+												href={href}
+												{...targetProps}
+												class="transition-colors hover:text-brand hover:underline hover:underline-offset-4"
+											>
 												{post.data.title}
 											</a>
 										</CardTitle>
@@ -198,10 +207,10 @@ const recentPosts = allPosts.slice(0, 3);
 										<a
 											href={href}
 											{...targetProps}
-											class="inline-flex items-center gap-1 font-mono text-xs text-foreground transition-colors group-hover:text-brand"
+											class="group/link inline-flex items-center gap-1 font-mono text-xs text-foreground transition-colors hover:text-brand"
 										>
 											{isExternal ? `Read on ${post.data.source ?? "site"}` : "Read post"}
-											<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+											<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
 										</a>
 									</CardFooter>
 								</Card>

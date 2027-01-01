@@ -69,6 +69,7 @@ export function CommandPalette({ items }: { items: CommandItemData[] }) {
 	const [activeIndex, setActiveIndex] = useState(0);
 	const [toast, setToast] = useState<string | null>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
+	const listRef = useRef<HTMLDivElement>(null);
 
 	const filtered = useMemo(() => {
 		const q = query.trim().toLowerCase();
@@ -94,6 +95,12 @@ export function CommandPalette({ items }: { items: CommandItemData[] }) {
 	useEffect(() => {
 		setActiveIndex(0);
 	}, [query, open]);
+
+	useEffect(() => {
+		if (!open || !listRef.current) return;
+		const activeEl = listRef.current.querySelector<HTMLElement>('[data-active="true"]');
+		activeEl?.scrollIntoView({ block: "nearest" });
+	}, [activeIndex, open]);
 
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
@@ -225,7 +232,7 @@ export function CommandPalette({ items }: { items: CommandItemData[] }) {
 						</div>
 
 						{/* Results */}
-						<div className="max-h-[55vh] overflow-y-auto p-1.5">
+						<div ref={listRef} className="max-h-[55vh] overflow-y-auto p-1.5">
 							{grouped.length === 0 ? (
 								<p className="py-10 text-center text-sm text-muted-foreground">
 									No commands matching &ldquo;{query}&rdquo;.
@@ -245,6 +252,7 @@ export function CommandPalette({ items }: { items: CommandItemData[] }) {
 													key={item.id}
 													type="button"
 													data-command-item={item.id}
+													data-active={isActive ? "true" : undefined}
 													onMouseEnter={() => setActiveIndex(currentIdx)}
 													onClick={() => void runItem(item)}
 													className={cn(

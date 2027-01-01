@@ -183,8 +183,12 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 										)}
 									</div>
 
-									<h2 className="font-serif text-2xl leading-snug font-normal tracking-tight text-foreground transition-colors group-hover:text-brand sm:text-[1.7rem]">
-										<a href={href} {...linkProps}>
+									<h2 className="font-serif text-2xl leading-snug font-normal tracking-tight text-foreground sm:text-[1.7rem]">
+										<a
+											href={href}
+											{...linkProps}
+											className="transition-colors hover:text-brand hover:underline hover:underline-offset-4"
+										>
 											{post.title}
 										</a>
 									</h2>
@@ -211,7 +215,7 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 									<a
 										href={href}
 										{...linkProps}
-										className="block overflow-hidden rounded-md border border-border bg-surface"
+										className="group/link block overflow-hidden rounded-md border border-border bg-surface"
 									>
 										<img
 											src={post.coverImage}
@@ -219,17 +223,17 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 											width="400"
 											height="250"
 											loading="lazy"
-											className="editorial-artwork aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+											className="editorial-artwork aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover/link:scale-[1.03]"
 										/>
 									</a>
 								) : (
 									<a
 										href={href}
 										{...linkProps}
-										className="inline-flex shrink-0 items-center gap-1 pt-1 font-mono text-xs text-foreground transition-colors group-hover:text-brand"
+										className="group/link inline-flex shrink-0 items-center gap-1 pt-1 font-mono text-xs text-foreground transition-colors hover:text-brand"
 									>
 										{isExternal ? `Read on ${post.source ?? "site"}` : "Read post"}
-										<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+										<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
 									</a>
 								)}
 							</article>

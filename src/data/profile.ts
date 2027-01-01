@@ -48,7 +48,7 @@ export const profile = {
 	roleHeadline: "Software Engineer I at JPMorgan Chase & Co.",
 	location: "Hyderabad, India",
 	heroStatement:
-		"Building dependable full-stack systems and writing about the math beneath code.",
+		"Building dependable software and writing about the math beneath code.",
 	heroBadges: ["CBIT '26 (AI & DS)", "GATE DA 2026 AIR 72"],
 	aboutParagraphs: [
 		"I'm a Software Engineer I at JPMorgan Chase & Co. working primarily on full-stack applications for internal tools — turning requirements into clear interfaces, reliable APIs, and maintainable systems.",
