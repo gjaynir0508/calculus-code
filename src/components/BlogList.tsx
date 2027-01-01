@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -28,6 +28,40 @@ interface Props {
 export function BlogList({ posts, initialTag = "All" }: Props) {
 	const [query, setQuery] = useState("");
 	const [selectedTag, setSelectedTag] = useState<string>(initialTag);
+	const hydratedRef = useRef(false);
+
+	useEffect(() => {
+		const params = new URLSearchParams(window.location.search);
+		const urlQuery = params.get("q");
+		const urlTag = params.get("tag");
+		if (urlQuery) setQuery(urlQuery);
+		if (urlTag && initialTag === "All") {
+			const matched = posts.some((p) => p.tags.includes(urlTag));
+			if (matched) setSelectedTag(urlTag);
+		}
+		hydratedRef.current = true;
+	}, [initialTag, posts]);
+
+	useEffect(() => {
+		if (!hydratedRef.current) return;
+		const url = new URL(window.location.href);
+		const trimmed = query.trim();
+		if (trimmed) {
+			url.searchParams.set("q", trimmed);
+		} else {
+			url.searchParams.delete("q");
+		}
+		if (selectedTag !== "All" && selectedTag !== initialTag) {
+			url.searchParams.set("tag", selectedTag);
+		} else {
+			url.searchParams.delete("tag");
+		}
+		const next = `${url.pathname}${url.search}${url.hash}`;
+		const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+		if (next !== current) {
+			window.history.replaceState(null, "", next);
+		}
+	}, [query, selectedTag, initialTag]);
 
 	const allTags = useMemo(() => {
 		const counts = new Map<string, number>();

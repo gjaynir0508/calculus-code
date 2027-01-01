@@ -130,9 +130,11 @@ export const profile = {
 		},
 		{
 			label: "LeetCode",
-			value: "2301 · Guardian",
-			detail: "Top ~0.5% contest rating (gjaynir0508)",
+			value: "2304 · Guardian",
+			detail: "Top 0.54% contest rating (gjaynir0508)",
 			url: "https://leetcode.com/u/gjaynir0508/",
+			badgeImage: "/images/guardian.png",
+			badgeAlt: "LeetCode Guardian badge",
 		},
 		{
 			label: "Open Source",

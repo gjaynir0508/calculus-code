@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import { ArrowRight, ArrowUpRight, Award, GraduationCap } from "lucide-react";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import LogoMark from "@/components/LogoMark.astro";
+import MarkStoryCard from "@/components/MarkStoryCard.astro";
 import SectionHeading from "@/components/SectionHeading.astro";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Badge, badgeVariants } from "@/components/ui/badge";
@@ -237,7 +237,16 @@ const recentPosts = allPosts.slice(0, 3);
 								<Badge variant="outline" className="font-mono text-[10px] uppercase tracking-wider">
 									{item.label}
 								</Badge>
-								<p class="mt-3 font-serif text-2xl font-medium tracking-tight text-foreground">
+								<p class="mt-3 flex items-center gap-2 font-serif text-2xl font-medium tracking-tight text-foreground">
+									{item.badgeImage && (
+										<img
+											src={item.badgeImage}
+											alt={item.badgeAlt ?? ""}
+											width="24"
+											height="24"
+											class="h-6 w-6 shrink-0 object-contain"
+										/>
+									)}
 									{item.url ? (
 										<a
 											href={item.url}
@@ -245,7 +254,14 @@ const recentPosts = allPosts.slice(0, 3);
 											rel="noopener noreferrer"
 											class="transition-colors hover:text-brand"
 										>
-											{item.value} ↗
+											{item.value.startsWith("Specialist") ? (
+												<>
+													<span style="color: #03A89E">Specialist</span>
+													{item.value.slice("Specialist".length)} ↗
+												</>
+											) : (
+												<>{item.value} ↗</>
+											)}
 										</a>
 									) : (
 										item.value
@@ -300,13 +316,7 @@ const recentPosts = allPosts.slice(0, 3);
 				</div>
 			</Card>
 
-			<div class="flex items-start gap-3.5 px-1 pt-2 text-sm text-muted-foreground">
-				<LogoMark class="mt-0.5 h-5 w-5 shrink-0 text-brand" />
-				<p class="max-w-2xl leading-relaxed">
-					<span class="font-serif text-foreground">The mark is a pencil and the symbol &forall; (&ldquo;for all&rdquo;).</span>{" "}
-					Maths is for all &mdash; this corner of the web is written plainly, for everyone curious enough to read.
-				</p>
-			</div>
+			<MarkStoryCard />
 		</div>
 	</section>
 </BaseLayout>

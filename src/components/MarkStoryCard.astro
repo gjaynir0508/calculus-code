@@ -1,0 +1,17 @@
+---
+import LogoMark from "@/components/LogoMark.astro";
+import { Card } from "@/components/ui/card";
+---
+
+<Card className="flex flex-row items-start gap-3.5 bg-surface/60 px-5 py-4 text-sm">
+	<LogoMark class="mt-0.5 h-6 w-6 shrink-0 text-brand" />
+	<div class="space-y-1">
+		<p class="font-serif text-base text-foreground">Why the &forall; pencil mark?</p>
+		<p class="leading-relaxed text-muted-foreground">
+			The emblem doubles as a sharpened pencil and the mathematical quantifier{" "}
+			<span class="font-mono text-foreground">&forall;</span> (<em>for all</em>) &mdash; a
+			small reminder that maths is for all, and good technical writing should be clear and
+			approachable for everyone.
+		</p>
+	</div>
+</Card>
