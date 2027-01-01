@@ -89,17 +89,6 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 			<div class="flex items-center gap-2">
 				<button
 					type="button"
-					id="toggle-math-clip"
-					data-unclipped="false"
-					class={cn(buttonVariants({ variant: "outline", size: "sm" }), "hidden font-mono")}
-					aria-label="Toggle math overflow clipping"
-					aria-pressed="false"
-					title="Toggle between fitting wide equations with scroll or showing full width to zoom out"
-				>
-					<span>Full math</span>
-				</button>
-				<button
-					type="button"
 					id="copy-page-button"
 					class={cn(buttonVariants({ variant: "outline", size: "sm" }), "font-mono")}
 					aria-label="Copy article text"
@@ -448,27 +437,19 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 			const progressBar = document.getElementById("reading-progress");
 			const articleEl = document.getElementById("article-content");
 
-			// Math overflow clipping toggle (shown only when post contains KaTeX math)
-			delete document.documentElement.dataset.mathUnclip;
-			const mathToggleBtn = document.getElementById("toggle-math-clip");
-			if (mathToggleBtn && articleEl) {
-				const hasMath = articleEl.querySelector(".katex") !== null;
-				mathToggleBtn.classList.toggle("hidden", !hasMath);
-				if (hasMath && !mathToggleBtn.dataset.bound) {
-					mathToggleBtn.dataset.bound = "true";
-					mathToggleBtn.addEventListener("click", () => {
-						const nextUnclipped = document.documentElement.dataset.mathUnclip !== "true";
-						if (nextUnclipped) {
-							document.documentElement.dataset.mathUnclip = "true";
-						} else {
-							delete document.documentElement.dataset.mathUnclip;
+			// Open external links inside blog posts in a new tab
+			if (articleEl) {
+				articleEl.querySelectorAll('a[href^="http"]').forEach((anchor) => {
+					try {
+						const linkUrl = new URL(anchor.href, window.location.href);
+						if (linkUrl.origin !== window.location.origin) {
+							anchor.target = "_blank";
+							anchor.rel = "noopener noreferrer";
 						}
-						mathToggleBtn.dataset.unclipped = String(nextUnclipped);
-						mathToggleBtn.setAttribute("aria-pressed", String(nextUnclipped));
-						const span = mathToggleBtn.querySelector("span");
-						if (span) span.textContent = nextUnclipped ? "Fit math" : "Full math";
-					});
-				}
+					} catch {
+						// Ignore malformed URLs
+					}
+				});
 			}
 
 			// Copy page button

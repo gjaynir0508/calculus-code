@@ -448,18 +448,6 @@ html.dark .code-block-wrapper {
   vertical-align: middle;
 }
 
-/* Unclip math override so readers can zoom out and view entire wide equations at once */
-html[data-math-unclip="true"] #article-content,
-html[data-math-unclip="true"] #article-content .katex-display,
-html[data-math-unclip="true"] #article-content .katex {
-  max-width: none !important;
-  overflow-x: visible !important;
-}
-
-html[data-math-unclip="true"] #article-content .katex-display > .katex {
-  display: inline-block;
-}
-
 /* Subtle link underline animation */
 .editorial-link {
   position: relative;

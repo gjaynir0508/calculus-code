@@ -85,7 +85,7 @@ export const profile = {
 					period: "Feb 2026 – Jul 2026",
 					duration: "6 mos",
 					summary:
-						"Six-month internship (Feb 2 – Jul 31, 2026) building full-stack applications for internal tools.",
+						"Six-month internship building full-stack applications for internal tools.",
 					highlights: [
 						"Developed end-to-end features across web interfaces and backend services for internal tooling.",
 						"Collaborated with full-time engineers to ship reliable, maintainable production workflows.",
