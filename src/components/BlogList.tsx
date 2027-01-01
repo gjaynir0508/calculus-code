@@ -35,6 +35,10 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 	const hydratedRef = useRef(false);
 
 	useEffect(() => {
+		setSelectedTag(initialTag);
+	}, [initialTag]);
+
+	useEffect(() => {
 		const params = new URLSearchParams(window.location.search);
 		const urlQuery = params.get("q");
 		const urlTag = params.get("tag");
@@ -62,17 +66,15 @@ export function BlogList({ posts, initialTag = "All" }: Props) {
 		} else {
 			url.searchParams.delete("kind");
 		}
-		if (selectedTag !== "All" && selectedTag !== initialTag) {
-			url.searchParams.set("tag", selectedTag);
-		} else {
-			url.searchParams.delete("tag");
-		}
-		const next = `${url.pathname}${url.search}${url.hash}`;
+		url.searchParams.delete("tag");
+		const targetPath = selectedTag !== "All" ? `/blog/tags/${selectedTag}` : "/blog";
+		const search = url.searchParams.toString();
+		const next = `${targetPath}${search ? `?${search}` : ""}${url.hash}`;
 		const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
 		if (next !== current) {
 			window.history.replaceState(null, "", next);
 		}
-	}, [query, selectedTag, onlyJourneys, initialTag]);
+	}, [query, selectedTag, onlyJourneys]);
 
 	const journeyCount = useMemo(
 		() => posts.filter((p) => p.kind === "journey").length,
