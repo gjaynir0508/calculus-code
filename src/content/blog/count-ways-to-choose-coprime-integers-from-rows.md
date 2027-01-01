@@ -3,7 +3,7 @@ title: "Count Ways to Choose Coprime Integers from Rows"
 description: "Solution write-up on counting coprime combinations across rows using Möbius inversion, plus fast Python and C++ optimizations."
 pubDate: 2025-11-13
 source: "LeetCode"
-tags: ["LeetCode", "Number Theory", "Mathematics"]
+tags: ["leetcode", "number-theory", "mathematics"]
 featured: true
 math: true
 ---

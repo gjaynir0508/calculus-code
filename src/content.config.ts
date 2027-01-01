@@ -9,7 +9,24 @@ const blog = defineCollection({
 		description: z.string(),
 		pubDate: z.coerce.date(),
 		updatedDate: z.coerce.date().optional(),
-		tags: z.array(z.string()).default([]),
+		tags: z
+			.array(z.string())
+			.default([])
+			.transform((arr) =>
+				Array.from(
+					new Set(
+						arr
+							.map((t) =>
+								t
+									.toLowerCase()
+									.trim()
+									.replace(/[^a-z0-9]+/g, "-")
+									.replace(/(^-|-$)/g, ""),
+							)
+							.filter(Boolean),
+					),
+				),
+			),
 		coverImage: z.string().optional(),
 		coverAlt: z.string().optional(),
 		featured: z.boolean().default(false),

@@ -25,13 +25,18 @@ const { tagLabel } = Astro.props;
 
 const posts: BlogListItem[] = (await getCollection("blog"))
 	.filter((p) => !p.data.draft)
-	.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+	.sort(
+		(a, b) =>
+			(b.data.updatedDate ?? b.data.pubDate).getTime() -
+			(a.data.updatedDate ?? a.data.pubDate).getTime(),
+	)
 	.map((post) => ({
 		slug: post.id,
 		title: post.data.title,
 		description: post.data.description,
 		pubDateFormatted: formatDate(post.data.pubDate),
 		pubDateIso: post.data.pubDate.toISOString(),
+		updatedDateFormatted: post.data.updatedDate ? formatDate(post.data.updatedDate) : undefined,
 		hideDate: post.data.hideDate,
 		readingTime: getReadingTime(post.body),
 		tags: post.data.tags,
@@ -40,6 +45,8 @@ const posts: BlogListItem[] = (await getCollection("blog"))
 		sample: post.data.sample,
 		externalUrl: post.data.externalUrl,
 		source: post.data.source,
+		kind: post.data.kind,
+		journeyStatus: post.data.journeyStatus,
 	}));
 ---
 

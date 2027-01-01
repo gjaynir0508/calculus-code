@@ -3,7 +3,7 @@ title: "Minimum Cost to Merge Sorted Lists"
 description: "Solution write-up covering bitmask subset/partition DP and order statistics for merging sorted lists with minimum cost."
 pubDate: 2026-01-05
 source: "LeetCode"
-tags: ["LeetCode", "Dynamic Programming", "Algorithms"]
+tags: ["leetcode", "dynamic-programming", "algorithms"]
 featured: true
 math: true
 ---

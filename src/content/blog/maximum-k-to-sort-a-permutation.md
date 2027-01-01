@@ -3,7 +3,7 @@ title: "Maximum K to Sort a Permutation"
 description: "Detailed solution explanation examining permutation cycles and why cumulative bitwise AND of misplaced elements yields the maximum k."
 pubDate: 2025-08-10
 source: "LeetCode"
-tags: ["LeetCode", "Bit Manipulation", "Algorithms"]
+tags: ["leetcode", "bit-manipulation", "algorithms"]
 featured: true
 math: true
 ---

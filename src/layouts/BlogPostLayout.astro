@@ -728,10 +728,24 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 							const metaRow = document.createElement("span");
 							metaRow.className = "flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground";
 							if (item.milestone) {
-								const dot = document.createElement("span");
-								dot.className = "inline-block size-1.5 shrink-0 rounded-full bg-emerald-500";
-								dot.setAttribute("aria-hidden", "true");
-								metaRow.appendChild(dot);
+								const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+								icon.setAttribute("viewBox", "0 0 24 24");
+								icon.setAttribute("fill", "none");
+								icon.setAttribute("stroke", "currentColor");
+								icon.setAttribute("stroke-width", "2.25");
+								icon.setAttribute("stroke-linecap", "round");
+								icon.setAttribute("stroke-linejoin", "round");
+								icon.setAttribute("aria-hidden", "true");
+								icon.setAttribute("class", "h-2.5 w-2.5 shrink-0 text-emerald-600 dark:text-emerald-400");
+								const p1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+								p1.setAttribute("d", "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z");
+								const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+								line.setAttribute("x1", "4");
+								line.setAttribute("x2", "4");
+								line.setAttribute("y1", "22");
+								line.setAttribute("y2", "15");
+								icon.append(p1, line);
+								metaRow.appendChild(icon);
 							}
 							const dateText = document.createElement("span");
 							dateText.textContent = item.date;

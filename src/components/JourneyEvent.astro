@@ -1,4 +1,6 @@
 ---
+import { Flag } from "lucide-react";
+
 interface Props {
 	date: string;
 	sortDate?: string;
@@ -39,7 +41,7 @@ const slug =
 		<time class="font-mono text-xs text-muted-foreground">{date}</time>
 		{milestone && (
 			<span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
-				<span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+				<Flag className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
 				Milestone
 			</span>
 		)}
