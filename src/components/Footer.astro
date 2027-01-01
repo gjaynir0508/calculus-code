@@ -78,18 +78,74 @@ const buildSha = getBuildSha();
 	</div>
 </footer>
 
+<button
+	type="button"
+	id="back-to-top-floating"
+	aria-label="Back to top"
+	title="Back to top"
+	class={cn(
+		buttonVariants({ variant: "outline", size: "icon" }),
+		"pointer-events-none fixed right-5 bottom-5 z-30 size-10 translate-y-3 rounded-full border-border-strong bg-background/95 text-muted-foreground opacity-0 shadow-md backdrop-blur-md transition-all duration-200 hover:border-brand/60 hover:text-foreground sm:right-7 sm:bottom-7",
+	)}
+>
+	<span aria-hidden="true" class="text-sm">&uarr;</span>
+</button>
+
 <script is:inline>
 	(() => {
-		const bindBackToTop = () => {
-			const btn = document.getElementById("back-to-top");
-			if (!btn || btn.dataset.bound) return;
-			btn.dataset.bound = "true";
-			btn.addEventListener("click", () => {
-				window.scrollTo({ top: 0, behavior: "smooth" });
-			});
+		let observer = null;
+		let footerVisible = false;
+
+		const updateFloating = () => {
+			const floatingBtn = document.getElementById("back-to-top-floating");
+			if (!floatingBtn) return;
+			const shouldShow = window.scrollY > 240 && !footerVisible;
+			floatingBtn.classList.toggle("opacity-100", shouldShow);
+			floatingBtn.classList.toggle("translate-y-0", shouldShow);
+			floatingBtn.classList.toggle("pointer-events-auto", shouldShow);
+			floatingBtn.classList.toggle("opacity-0", !shouldShow);
+			floatingBtn.classList.toggle("translate-y-3", !shouldShow);
+			floatingBtn.classList.toggle("pointer-events-none", !shouldShow);
 		};
+
+		const bindBackToTop = () => {
+			const footerBtn = document.getElementById("back-to-top");
+			const floatingBtn = document.getElementById("back-to-top-floating");
+
+			const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+			if (footerBtn && !footerBtn.dataset.bound) {
+				footerBtn.dataset.bound = "true";
+				footerBtn.addEventListener("click", scrollToTop);
+			}
+			if (floatingBtn && !floatingBtn.dataset.bound) {
+				floatingBtn.dataset.bound = "true";
+				floatingBtn.addEventListener("click", scrollToTop);
+			}
+
+			if (observer) {
+				observer.disconnect();
+				observer = null;
+			}
+			footerVisible = false;
+
+			if (footerBtn && "IntersectionObserver" in window) {
+				observer = new IntersectionObserver(
+					(entries) => {
+						footerVisible = entries.some((e) => e.isIntersecting);
+						updateFloating();
+					},
+					{ threshold: 0.05 },
+				);
+				observer.observe(footerBtn);
+			}
+
+			updateFloating();
+		};
+
 		if (!window.__footerBackToTopBound) {
 			window.__footerBackToTopBound = true;
+			window.addEventListener("scroll", updateFloating, { passive: true });
 			document.addEventListener("astro:page-load", bindBackToTop);
 		}
 		bindBackToTop();
