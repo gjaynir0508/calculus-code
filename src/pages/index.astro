@@ -30,18 +30,18 @@ const recentPosts = allPosts.slice(0, 3);
 					<AvatarImage src="/images/avatar.png" alt={`${profile.name} avatar`} width="64" height="64" />
 				</Avatar>
 				<div class="min-w-0 space-y-0.5">
-					<h1 class="whitespace-nowrap font-serif text-2xl leading-tight font-medium tracking-tight text-foreground sm:text-4xl">
+					<p class="whitespace-nowrap font-serif text-base font-medium leading-tight text-foreground sm:text-lg">
 						{profile.name}
-					</h1>
-					<p class="font-mono text-xs tracking-wider text-muted-foreground uppercase sm:text-sm">
+					</p>
+					<p class="font-mono text-xs tracking-wider text-muted-foreground uppercase">
 						SWE-I @ JPMC
 					</p>
 				</div>
 			</div>
 
-			<p class="max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+			<h1 class="max-w-3xl font-serif text-3xl leading-[1.18] font-normal tracking-tight text-foreground sm:text-5xl">
 				{profile.heroStatement}
-			</p>
+			</h1>
 
 			<div class="flex flex-wrap items-center gap-2" aria-label="Highlights">
 				{

@@ -113,7 +113,7 @@ if (segments.length > 0) {
 							id={`nav-${item.label.toLowerCase()}`}
 							aria-current={active ? "page" : undefined}
 							class:list={[
-								"relative py-1 text-sm transition-colors",
+								"relative py-1 font-[family-name:var(--font-nav)] text-base uppercase tracking-[0.04em] transition-colors",
 								active
 									? "font-medium text-foreground"
 									: "text-muted-foreground hover:text-foreground",
@@ -364,7 +364,7 @@ if (segments.length > 0) {
 								href={item.href}
 								aria-current={active ? "page" : undefined}
 								class:list={[
-									"block py-1 text-base transition-colors",
+									"block py-1 font-[family-name:var(--font-nav)] text-lg uppercase tracking-[0.04em] transition-colors",
 									active
 										? "font-medium text-brand"
 										: "text-muted-foreground hover:text-foreground",
@@ -513,39 +513,9 @@ if (segments.length > 0) {
 
 	<span class="h-4 w-px shrink-0 bg-border" aria-hidden="true"></span>
 
-	<!-- Right end: < and > for blog posts, or Search button elsewhere -->
+	<!-- Right end: ↑ (Newer) and ↓ (Older) for blog posts, or Search button elsewhere -->
 	{navIsland?.backHref ? (
 		<div class="flex shrink-0 items-center gap-0.5">
-			{navIsland.prevHref ? (
-				<a
-					href={navIsland.prevHref}
-					title={navIsland.prevTitle ? `Older: ${navIsland.prevTitle}` : "Older post"}
-					aria-label={navIsland.prevTitle ? `Older post: ${navIsland.prevTitle}` : "Older post"}
-					class="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-				>
-					<svg
-						class="h-3.5 w-3.5"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						aria-hidden="true"
-					>
-						<path d="m15 18-6-6 6-6"></path>
-					</svg>
-				</a>
-			) : (
-				<span
-					aria-hidden="true"
-					class="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground/30"
-				>
-					<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-						<path d="m15 18-6-6 6-6"></path>
-					</svg>
-				</span>
-			)}
 			{navIsland.nextHref ? (
 				<a
 					href={navIsland.nextHref}
@@ -563,7 +533,7 @@ if (segments.length > 0) {
 						stroke-linejoin="round"
 						aria-hidden="true"
 					>
-						<path d="m9 18 6-6-6-6"></path>
+						<path d="m18 15-6-6-6 6"></path>
 					</svg>
 				</a>
 			) : (
@@ -572,7 +542,37 @@ if (segments.length > 0) {
 					class="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground/30"
 				>
 					<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-						<path d="m9 18 6-6-6-6"></path>
+						<path d="m18 15-6-6-6 6"></path>
+					</svg>
+				</span>
+			)}
+			{navIsland.prevHref ? (
+				<a
+					href={navIsland.prevHref}
+					title={navIsland.prevTitle ? `Older: ${navIsland.prevTitle}` : "Older post"}
+					aria-label={navIsland.prevTitle ? `Older post: ${navIsland.prevTitle}` : "Older post"}
+					class="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+				>
+					<svg
+						class="h-3.5 w-3.5"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="m6 9 6 6 6-6"></path>
+					</svg>
+				</a>
+			) : (
+				<span
+					aria-hidden="true"
+					class="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground/30"
+				>
+					<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="m6 9 6 6 6-6"></path>
 					</svg>
 				</span>
 			)}

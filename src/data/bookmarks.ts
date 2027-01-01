@@ -35,6 +35,13 @@ export const bookmarks: BookmarkItem[] = [
 		note: "Detail-focused portfolio featuring a ⌘K command palette, grouped timeline, bookshelf, and llms.txt.",
 	},
 	{
+		title: "codeforces.com",
+		url: "https://codeforces.com/",
+		author: "Codeforces",
+		category: "Inspiration",
+		note: "Classic competitive programming typography: Verdana headings, all-caps Cuprum navigation, and Helvetica Neue body text.",
+	},
+	{
 		title: "shadcn/ui",
 		url: "https://ui.shadcn.com/",
 		author: "shadcn",

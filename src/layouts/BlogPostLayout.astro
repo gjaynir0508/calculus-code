@@ -102,24 +102,26 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 					<Copy className="h-3.5 w-3.5" />
 					<span>Copy page</span>
 				</button>
-				{prevPost && (
-					<a
-						href={`/blog/${prevPost.id}`}
-						title={`Older: ${prevPost.title}`}
-						aria-label={`Older post: ${prevPost.title}`}
-						class={buttonVariants({ variant: "outline", size: "icon" })}
-					>
-						<ArrowLeft className="h-3.5 w-3.5" />
-					</a>
-				)}
 				{nextPost && (
 					<a
 						href={`/blog/${nextPost.id}`}
-						title={`Newer: ${nextPost.title}`}
+						title={`Newer post: ${nextPost.title}`}
 						aria-label={`Newer post: ${nextPost.title}`}
-						class={buttonVariants({ variant: "outline", size: "icon" })}
+						class={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1 font-mono")}
 					>
-						<ArrowRight className="h-3.5 w-3.5" />
+						<span aria-hidden="true">&uarr;</span>
+						<span class="hidden sm:inline">Newer</span>
+					</a>
+				)}
+				{prevPost && (
+					<a
+						href={`/blog/${prevPost.id}`}
+						title={`Older post: ${prevPost.title}`}
+						aria-label={`Older post: ${prevPost.title}`}
+						class={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1 font-mono")}
+					>
+						<span class="hidden sm:inline">Older</span>
+						<span aria-hidden="true">&darr;</span>
 					</a>
 				)}
 			</div>
@@ -243,27 +245,27 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 				class="mt-16 grid gap-6 border-t border-border pt-10 sm:grid-cols-2"
 			>
 				<div>
-					{prevPost && (
-						<a href={`/blog/${prevPost.id}`} class="group block space-y-1">
+					{nextPost && (
+						<a href={`/blog/${nextPost.id}`} class="group block space-y-1">
 							<span class="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
 								<ArrowLeft className="h-3.5 w-3.5" />
-								Older post
+								Newer post
 							</span>
 							<p class="font-serif text-xl text-foreground transition-colors group-hover:text-brand">
-								{prevPost.title}
+								{nextPost.title}
 							</p>
 						</a>
 					)}
 				</div>
 				<div class="sm:text-right">
-					{nextPost && (
-						<a href={`/blog/${nextPost.id}`} class="group inline-block space-y-1">
+					{prevPost && (
+						<a href={`/blog/${prevPost.id}`} class="group inline-block space-y-1">
 							<span class="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
-								Newer post
+								Older post
 								<ArrowRight className="h-3.5 w-3.5" />
 							</span>
 							<p class="font-serif text-xl text-foreground transition-colors group-hover:text-brand">
-								{nextPost.title}
+								{prevPost.title}
 							</p>
 						</a>
 					)}
